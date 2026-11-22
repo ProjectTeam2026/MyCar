@@ -3,12 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:shapes="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
              x:Class="MyCar.GaragePage"
-             BackgroundColor="#323232"
+             BackgroundColor="#4A4947"
              Title="Мой гараж">
 
     <Grid RowDefinitions="Auto,*,Auto,Auto">
 
-        <VerticalStackLayout Grid.Row="0" Padding="30,60,30,20" Spacing="4">
+        <VerticalStackLayout Grid.Row="0" Padding="20" Spacing="5">
             <Label Text="Мой гараж"
                    FontFamily="Vetrino" 
                    FontSize="36"
@@ -17,7 +17,7 @@
             <Label Text="Ваши автомобили"
                    FontFamily="NexaTextLight"
                    FontSize="16"
-                   TextColor="#D8D2C2"
+                   TextColor="#F9F7F0"
                    HorizontalOptions="Start" />
         </VerticalStackLayout>
 
@@ -45,24 +45,18 @@
                 <DataTemplate>
                     <Border Margin="0,0,0,16"
                             Padding="20"
-                            Stroke="#4A4947"
+                            Stroke="#F9F7F0"
                             StrokeThickness="1"
-                            BackgroundColor="#3C3A39"
+                            BackgroundColor="#D8D2C2"
                             StrokeShape="RoundRectangle 20">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" RowDefinitions="Auto,Auto">
 
                             <Border Grid.RowSpan="2" Grid.Column="0"
                                     WidthRequest="50" HeightRequest="50"
                                     StrokeThickness="0"
-                                    BackgroundColor="#323232"
+                                    BackgroundColor="#4A4947"
                                     StrokeShape="RoundRectangle 16"
                                     VerticalOptions="Center">
-                                <Path Data="M 10 20 L 30 20 L 35 12 L 45 12 L 50 20 L 55 20 A 5 5 0 0 1 55 30 L 5 30 A 5 5 0 0 1 5 20 Z" 
-                                      Fill="#D8D2C2" 
-                                      Aspect="Uniform" 
-                                      HorizontalOptions="Center" 
-                                      VerticalOptions="Center" 
-                                      WidthRequest="24" HeightRequest="24"/>
                             </Border>
 
                             <Label Grid.Row="0" Grid.Column="1"
@@ -70,11 +64,11 @@
                                    FontFamily="NexaTextLight"
                                    FontSize="18"
                                    FontAttributes="Bold"
-                                   TextColor="#F9F7F0"
+                                   TextColor="#4A4947"
                                    VerticalOptions="End" />
 
                             <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2">
-                                <Label FontSize="12" FontFamily="NexaTextLight" TextColor="#D8D2C2">
+                                <Label FontSize="14" FontFamily="NexaTextLight" TextColor="#4A4947">
                                     <Label.FormattedText>
                                         <FormattedString>
                                             <Span Text="{Binding Year}"/>
@@ -92,16 +86,6 @@
         </CollectionView>
 
         <VerticalStackLayout Grid.Row="2" Padding="30,0,30,10" Spacing="12">
-            <Button Text="Список авто"
-                    FontFamily="NexaTextLight"
-                    FontSize="16"
-                    HeightRequest="50"
-                    CornerRadius="25"
-                    BackgroundColor="#3C3A39"
-                    TextColor="#F9F7F0"
-                    BorderWidth="1"
-                    BorderColor="#4A4947"
-                    Clicked="OnCarListClicked" />
 
             <Button Text="Добавить авто"
                     FontFamily="NexaTextLight"

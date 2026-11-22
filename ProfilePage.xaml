@@ -2,11 +2,12 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MyCar.ProfilePage"
-             Title="ProfilePage">
+             Title="ProfilePage"
+             BackgroundColor="#4A4947">
     <Grid RowDefinitions="*,Auto">
-        <VerticalStackLayout Grid.Row="0" Padding="30,50,30,30">
-            <Label Text="Профиль" FontSize="30" FontFamily="Vetrino" TextColor="#4A4947" />
-            <Label Text="Здесь будет информация о вас" FontSize="16" FontFamily="NexaTextLight" TextColor="#4A4947" Margin="0,10,0,0"/>
+        <VerticalStackLayout Grid.Row="0" Padding="20" Spacing="5">
+            <Label Text="Профиль" FontFamily="Vetrino" FontSize="36" TextColor="#F9F7F0" />
+            <Label Text="Здесь будет информация о вас" FontFamily="NexaTextLight" FontSize="16" TextColor="#F9F7F0"/>
         </VerticalStackLayout>
 
         <Border Grid.Row="1" Margin="5,30,5,20" BackgroundColor="#B17457" StrokeThickness="0" StrokeShape="RoundRectangle 45" Padding="10">

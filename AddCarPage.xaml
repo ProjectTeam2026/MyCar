@@ -2,7 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MyCar.AddCarPage"
-             BackgroundColor="#323232"
+             BackgroundColor="#4A4947"
              Title="Добавить автомобиль">
     <ScrollView>
         <VerticalStackLayout Padding="30,40,30,60" Spacing="20">
@@ -24,15 +24,15 @@
 
             
             <VerticalStackLayout Spacing="6">
-                <Label Text="Гос. номер" TextColor="#D8D2C2" FontFamily="NexaTextLight" FontSize="14" />
-                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#3C3A39" Padding="12,0">
+                <Label Text="Гос. номер" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
                     <Entry x:Name="EntryPlate"
                            Placeholder="А123БВ777"
                            FontFamily="NexaTextLight"
-                           TextColor="#F9F7F0"
+                           TextColor="#4A4947"
                            PlaceholderColor="#797775"
                            BackgroundColor="Transparent" />
                 </Border>
@@ -40,15 +40,15 @@
 
             
             <VerticalStackLayout Spacing="6">
-                <Label Text="Марка" TextColor="#D8D2C2" FontFamily="NexaText" FontSize="14" />
-                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#3C3A39" Padding="12,0">
+                <Label Text="Марка" TextColor="#F9F7F0" FontFamily="NexaText" FontSize="14" />
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
                     <Picker x:Name="PickerBrand"
                             Title="Выберите марку"
                             FontFamily="NexaTextLight"
-                            TextColor="#F9F7F0"
+                            TextColor="#4A4947"
                             TitleColor="#797775"
                             BackgroundColor="Transparent">
                         <Picker.ItemsSource>
@@ -70,15 +70,15 @@
 
             
             <VerticalStackLayout Spacing="6">
-                <Label Text="Модель" TextColor="#D8D2C2" FontFamily="NexaTextLight" FontSize="14" />
-                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#3C3A39" Padding="12,0">
+                <Label Text="Модель" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
                     <Entry x:Name="EntryModel"
                            Placeholder="Camry, X5, Solaris..."
                            FontFamily="NexaTextLight"
-                           TextColor="#F9F7F0"
+                           TextColor="#4A4947"
                            PlaceholderColor="#797775"
                            BackgroundColor="Transparent" />
                 </Border>
@@ -86,8 +86,8 @@
 
             
             <VerticalStackLayout Spacing="6">
-                <Label Text="Год выпуска" TextColor="#D8D2C2" FontFamily="NexaTextLight" FontSize="14" />
-                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#3C3A39" Padding="12,0">
+                <Label Text="Год выпуска" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
@@ -96,7 +96,7 @@
                            Keyboard="Numeric"
                            MaxLength="4"
                            FontFamily="NexaTextLight"
-                           TextColor="#F9F7F0"
+                           TextColor="#4A4947"
                            PlaceholderColor="#797775"
                            BackgroundColor="Transparent" />
                 </Border>
@@ -104,8 +104,8 @@
 
             
             <VerticalStackLayout Spacing="6">
-                <Label Text="VIN (необязательно)" TextColor="#D8D2C2" FontFamily="NexaTextLight" FontSize="14" />
-                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#3C3A39" Padding="12,0">
+                <Label Text="VIN (необязательно)" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
@@ -113,7 +113,7 @@
                            Placeholder="17 символов"
                            MaxLength="17"
                            FontFamily="NexaTextLight"
-                           TextColor="#F9F7F0"
+                           TextColor="#4A4947"
                            PlaceholderColor="#797775"
                            BackgroundColor="Transparent" />
                 </Border>
@@ -121,15 +121,15 @@
 
             
             <VerticalStackLayout Spacing="6">
-                <Label Text="ПТС (необязательно)" TextColor="#D8D2C2" FontFamily="NexaText" FontSize="14" />
-                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#3C3A39" Padding="12,0">
+                <Label Text="ПТС (необязательно)" TextColor="#F9F7F0" FontFamily="NexaText" FontSize="14" />
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
                     <Entry x:Name="EntryPts"
                            Placeholder="77 АА 123456"
                            FontFamily="NexaTextLight"
-                           TextColor="#F9F7F0"
+                           TextColor="#4A4947"
                            PlaceholderColor="#797775"
                            BackgroundColor="Transparent" />
                 </Border>

@@ -5,44 +5,50 @@
     xmlns:ym="clr-namespace:Yandex.MapKit.Maui;assembly=Yandex.MapKit.Maui"
     x:Class="MyCar.ServicePage"
     Title="Сервис"
-    BackgroundColor="#F9F7F0">
+    BackgroundColor="#4A4947">
 
     <Grid RowDefinitions="*,Auto">
 
         <ScrollView Grid.Row="0">
-            <VerticalStackLayout Padding="20" Spacing="16">
+            <VerticalStackLayout Padding="20" Spacing="5">
 
                 <Label
                     Text="Сервис"
-                    FontSize="30"
-                    FontAttributes="Bold"
-                    TextColor="#4A4947" />
+                    FontFamily="Vetrino" 
+                    FontSize="36"
+                    TextColor="#F9F7F0" />
 
                 <Label
                     Text="Заправки, автосервисы, мойки и эвакуаторы"
-                    FontSize="14"
-                    TextColor="#4A4947" />
+                    FontFamily="NexaTextLight"
+                    FontSize="16"
+                    TextColor="#F9F7F0"/>
 
-                <Label
-                    Text="Выбери город"
-                    TextColor="#4A4947" />
+                <VerticalStackLayout Margin="0,15,0,20" Spacing="6">
+                    <Label Text="Выберите город" Margin="5,5,0,0" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
+                    <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Picker
+                            x:Name="CityPicker"
+                            Title="Выбрать город"
+                            SelectedIndex="0"
+                            BackgroundColor="#D8D2C2"
+                            TextColor="#4A4947"
+                            SelectedIndexChanged="OnCityChanged">
 
-                <Picker
-                    x:Name="CityPicker"
-                    Title="Выбрать город"
-                    SelectedIndex="0"
-                    BackgroundColor="White"
-                    TextColor="#4A4947"
-                    SelectedIndexChanged="OnCityChanged">
-
-                    <Picker.Items>
-                        <x:String>Москва</x:String>
-                        <x:String>Санкт-Петербург</x:String>
-                        <x:String>Казань</x:String>
-                        <x:String>Сочи</x:String>
-                        <x:String>Екатеринбург</x:String>
-                    </Picker.Items>
-                </Picker>
+                            <Picker.Items>
+                                <x:String>Москва</x:String>
+                                <x:String>Санкт-Петербург</x:String>
+                                <x:String>Казань</x:String>
+                                <x:String>Сочи</x:String>
+                                <x:String>Екатеринбург</x:String>
+                            </Picker.Items>
+                        </Picker>
+                    </Border>
+                </VerticalStackLayout>
+                
 
                 <Grid
                     ColumnDefinitions="*,*"
@@ -144,8 +150,7 @@
                         <DataTemplate>
 
                             <Border
-                                BackgroundColor="White"
-                                Stroke="#D8D2C2"
+                                BackgroundColor="#F9F7F0"
                                 StrokeThickness="1"
                                 StrokeShape="RoundRectangle 16"
                                 Padding="14"
@@ -203,7 +208,6 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- Нижняя навигация -->
         <Border
             Grid.Row="1"
             Margin="5,30,5,20"

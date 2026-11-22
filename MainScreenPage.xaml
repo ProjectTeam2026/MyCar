@@ -5,7 +5,7 @@
              Title="MainScreenPage"
              BackgroundColor="#4A4947">
     <Grid RowDefinitions="*, Auto">
-        <VerticalStackLayout Grid.Row="0" Padding="30,50,30,30" Spacing="0">
+        <VerticalStackLayout Grid.Row="0" Padding="20" Spacing="5">
             <Label Text="Добро пожаловать!" TextColor="#F9F7F0" FontSize="30" FontFamily="Vetrino" Margin="0,30,0,8" />
             <Label Text="Рады видеть вас! С чего начнём?" TextColor="#F9F7F0" FontSize="18" FontFamily="NexaTextLight" Margin="0,0,0,30" />
 
