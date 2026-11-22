@@ -1,85 +1,144 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shapes="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls"
              x:Class="MyCar.NewsPage"
-             Title="NewsPage">
-    <Grid RowDefinitions="*,Auto">
-        <VerticalStackLayout Grid.Row="0" Padding="30,50,30,30">
-            <Label Text="Лента" FontSize="30" FontFamily="Vetrino" TextColor="#4A4947" />
-            <Label Text="Здесь скоро появятся полезные статьи" FontSize="16" FontFamily="NexaTextLight" TextColor="#4A4947" Margin="0,10,0,0"/>
-        </VerticalStackLayout>
+             BackgroundColor="#323232"
+             Title="Лента">
 
-        <Border Grid.Row="1" Margin="5,30,5,20" BackgroundColor="#B17457" StrokeThickness="0" StrokeShape="RoundRectangle 45" Padding="10">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <VerticalStackLayout Grid.Row="0" Padding="30,60,30,20" Spacing="4">
+            <Label Text="Лента" FontFamily="Vetrino" FontSize="36" TextColor="#F9F7F0" HorizontalOptions="Start" />
+            <Label Text="Полезные материалы и новости" FontFamily="NexaTextLight" FontSize="16" TextColor="#D8D2C2" HorizontalOptions="Start" />
+        </VerticalStackLayout>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="30,10,30,10" Spacing="16">
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#3C3A39" StrokeShape="RoundRectangle 16" Padding="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
+                        <Border Grid.Column="0" WidthRequest="70" HeightRequest="70" StrokeThickness="0" StrokeShape="RoundRectangle 12" VerticalOptions="Center">
+                            <Image Source="news_road.png" Aspect="AspectFill" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Как подготовить автомобиль к зиме" FontFamily="NexaTextLight" FontSize="15" TextColor="#F9F7F0" LineBreakMode="WordWrap" />
+                            <Label Text="12.10.2026" FontFamily="NexaTextLight" FontSize="12" TextColor="#797775" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="›" FontSize="24" TextColor="#D8D2C2" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#3C3A39" StrokeShape="RoundRectangle 16" Padding="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
+                        <Border Grid.Column="0" WidthRequest="70" HeightRequest="70" StrokeThickness="0" StrokeShape="RoundRectangle 12" VerticalOptions="Center">
+                            <Image Source="news_tire.png" Aspect="AspectFill" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Когда менять шины?" FontFamily="NexaTextLight" FontSize="15" TextColor="#F9F7F0" LineBreakMode="WordWrap" />
+                            <Label Text="08.10.2026" FontFamily="NexaTextLight" FontSize="12" TextColor="#797775" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="›" FontSize="24" TextColor="#D8D2C2" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#3C3A39" StrokeShape="RoundRectangle 16" Padding="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
+                        <Border Grid.Column="0" WidthRequest="70" HeightRequest="70" StrokeThickness="0" StrokeShape="RoundRectangle 12" VerticalOptions="Center">
+                            <Image Source="news_engine.png" Aspect="AspectFill" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                            <Label Text="5 признаков неисправности двигателя" FontFamily="NexaTextLight" FontSize="15" TextColor="#F9F7F0" LineBreakMode="WordWrap" />
+
+
+                            <Label Text="03.10.2026" FontFamily="NexaTextLight" FontSize="12" TextColor="#797775" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="›" FontSize="24" TextColor="#D8D2C2" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#3C3A39" StrokeShape="RoundRectangle 16" Padding="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="15">
+                        <Border Grid.Column="0" WidthRequest="70" HeightRequest="70" StrokeThickness="0" StrokeShape="RoundRectangle 12" VerticalOptions="Center">
+                            <Image Source="news_fuel.png" Aspect="AspectFill" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                            <Label Text="Советы по экономии топлива" FontFamily="NexaTextLight" FontSize="15" TextColor="#F9F7F0" LineBreakMode="WordWrap" />
+                            <Label Text="28.09.2026" FontFamily="NexaTextLight" FontSize="12" TextColor="#797775" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="›" FontSize="24" TextColor="#D8D2C2" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+
+        <Border Grid.Row="2" Margin="5,10,5,20" BackgroundColor="#B17457" StrokeThickness="0" StrokeShape="RoundRectangle 45" Padding="10">
             <HorizontalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Margin="10,0,10,0" Spacing="10">
+
+
                 <Border StrokeThickness="0" Stroke="Transparent" HeightRequest="75" WidthRequest="65">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="Home_Tapped"/>
                     </Border.GestureRecognizers>
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="4*"/>
-                            <RowDefinition Height="2*"/>
+                            <RowDefinition Height="4*"></RowDefinition>
+                            <RowDefinition Height="2*"></RowDefinition>
                         </Grid.RowDefinitions>
                         <Image Source="home.png" Grid.Row="0" Margin="0,6,0,5"/>
                         <Label Grid.Row="1" Text="Главная" TextColor="#F9F7F0" FontSize="16" FontFamily="NexaTextLight" FontAttributes="Bold" HorizontalOptions="Center"/>
                     </Grid>
                 </Border>
-
                 <Border StrokeThickness="0" Stroke="Transparent" HeightRequest="75" WidthRequest="60">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="Garage_Tapped"/>
                     </Border.GestureRecognizers>
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="4*"/>
-                            <RowDefinition Height="2*"/>
+                            <RowDefinition Height="4*"></RowDefinition>
+                            <RowDefinition Height="2*"></RowDefinition>
                         </Grid.RowDefinitions>
                         <Image Source="car2.png" Grid.Row="0" Margin="0,2,0,3"/>
                         <Label Grid.Row="1" Text="Гараж" TextColor="#F9F7F0" FontSize="16" FontFamily="NexaTextLight" FontAttributes="Bold" HorizontalOptions="Center"/>
                     </Grid>
                 </Border>
-
                 <Border StrokeThickness="0" Stroke="Transparent" HeightRequest="75" WidthRequest="60">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="Service_Tapped"/>
                     </Border.GestureRecognizers>
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="4*"/>
-                            <RowDefinition Height="2*"/>
+                            <RowDefinition Height="4*">
+                            </RowDefinition>
+                            <RowDefinition Height="2*"></RowDefinition>
                         </Grid.RowDefinitions>
                         <Image Source="service2.png" Grid.Row="0" Margin="0,7,0,6"/>
                         <Label Grid.Row="1" Text="Сервис" TextColor="#F9F7F0" FontSize="16" FontFamily="NexaTextLight" FontAttributes="Bold" HorizontalOptions="Center"/>
                     </Grid>
                 </Border>
-
-                <Border StrokeThickness="0" Stroke="Transparent" HeightRequest="75" WidthRequest="60">
+                <Border StrokeThickness="0" Stroke="Transparent" HeightRequest="75" WidthRequest="70" BackgroundColor="#A66248" StrokeShape="RoundRectangle 35">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="News_Tapped"/>
                     </Border.GestureRecognizers>
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="4*"/>
-                            <RowDefinition Height="2*"/>
+                            <RowDefinition Height="4*"></RowDefinition>
+                            <RowDefinition Height="2*"></RowDefinition>
                         </Grid.RowDefinitions>
                         <Image Source="news2.png" Grid.Row="0" Margin="0,7,0,6"/>
                         <Label Grid.Row="1" Text="Лента" TextColor="#F9F7F0" FontSize="16" FontFamily="NexaTextLight" FontAttributes="Bold" HorizontalOptions="Center"/>
                     </Grid>
                 </Border>
-
                 <Border StrokeThickness="0" Stroke="Transparent" HeightRequest="75" WidthRequest="75">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="Profile_Tapped"/>
                     </Border.GestureRecognizers>
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="4*"/>
-                            <RowDefinition Height="2*"/>
+                            <RowDefinition Height="4*"></RowDefinition>
+                            <RowDefinition Height="2*"></RowDefinition>
                         </Grid.RowDefinitions>
                         <Image Source="profile.png" Grid.Row="0" Margin="0,7,0,5"/>
                         <Label Grid.Row="1" Text="Профиль" TextColor="#F9F7F0" FontSize="16" FontFamily="NexaTextLight" FontAttributes="Bold" HorizontalOptions="Center"/>
                     </Grid>
                 </Border>
+
             </HorizontalStackLayout>
         </Border>
     </Grid>
