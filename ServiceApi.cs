@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿
+using System.Globalization;
 using System.Text.Json;
 
 namespace MyCar;
@@ -7,12 +8,8 @@ public class ServiceApi
 {
     private static readonly HttpClient Http = CreateHttpClient();
 
-    private static readonly string[] Endpoints =
-    {
-        "https://overpass-api.de/api/interpreter",
-        "https://overpass.kumi.systems/api/interpreter",
-        "https://overpass.private.coffee/api/interpreter"
-    };
+    private const int SearchRadiusMeters = 15000;
+    private const int ResultsLimit = 200;
 
     private static HttpClient CreateHttpClient()
     {
@@ -21,21 +18,26 @@ public class ServiceApi
             Timeout = TimeSpan.FromSeconds(45)
         };
 
-        client.DefaultRequestHeaders.UserAgent.ParseAdd(
-            "MyCar/1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("MyCar/1.0");
 
         return client;
     }
 
-    private static readonly Dictionary<string, (double Lat, double Lon)>
-        Cities = new()
-        {
-            ["Москва"] = (55.7558, 37.6173),
-            ["Санкт-Петербург"] = (59.9343, 30.3351),
-            ["Казань"] = (55.7961, 49.1064),
-            ["Сочи"] = (43.5855, 39.7231),
-            ["Екатеринбург"] = (56.8389, 60.6057)
-        };
+    private static readonly Dictionary<string, (double Lat, double Lon)> Cities = new()
+    {
+        ["Москва"] = (55.7558, 37.6173),
+        ["Санкт-Петербург"] = (59.9343, 30.3351),
+        ["Казань"] = (55.7961, 49.1064),
+        ["Сочи"] = (43.5855, 39.7231),
+        ["Екатеринбург"] = (56.8389, 60.6057)
+    };
+
+    private static readonly Dictionary<string, string> Categories = new()
+    {
+        ["fuel"] = "service.vehicle.fuel",
+        ["workshop"] = "service.vehicle.repair",
+        ["wash"] = "service.vehicle.car_wash"
+    };
 
     public async Task<List<ServicePlace>> GetPlacesAsync(
         string city,
@@ -44,81 +46,50 @@ public class ServiceApi
     {
         if (!Cities.TryGetValue(city, out var center))
         {
-            throw new ArgumentException(
-                $"Город не поддерживается: {city}");
+            throw new ArgumentException($"Город не поддерживается: {city}");
         }
 
-        if (type != "fuel" &&
-            type != "workshop" &&
-            type != "wash")
+        if (!Categories.TryGetValue(type, out string? category))
         {
-            throw new ArgumentException(
-                "Неизвестный тип объектов.");
+            throw new ArgumentException("Неизвестный тип объектов.");
         }
 
-        string query = BuildQuery(
-            center.Lat,
-            center.Lon,
-            type);
+        string apiKey = GeoapifySettings.ApiKey;
 
-        Exception? lastException = null;
-
-        foreach (string endpoint in Endpoints)
+        if (string.IsNullOrWhiteSpace(apiKey) ||
+            apiKey == "ВСТАВЬ_СЮДА_СВОЙ_GEOAPIFY_API_KEY")
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            try
-            {
-                using var content = new FormUrlEncodedContent(
-                    new Dictionary<string, string>
-                    {
-                        ["data"] = query
-                    });
-
-                using var response = await Http.PostAsync(
-                    endpoint,
-                    content,
-                    cancellationToken);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    lastException = new HttpRequestException(
-                        $"Сервер {endpoint} вернул ошибку: " +
-                        $"{(int)response.StatusCode} " +
-                        $"{response.ReasonPhrase}");
-
-                    continue;
-                }
-
-                await using var stream =
-                    await response.Content.ReadAsStreamAsync(
-                        cancellationToken);
-
-                using var document =
-                    await JsonDocument.ParseAsync(
-                        stream,
-                        cancellationToken: cancellationToken);
-
-                return ParsePlaces(
-                    document.RootElement,
-                    type,
-                    cancellationToken);
-            }
-            catch (OperationCanceledException)
-                when (cancellationToken.IsCancellationRequested)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                lastException = ex;
-            }
+            throw new InvalidOperationException(
+                "Не указан API-ключ Geoapify. Проверь файл GeoapifySettings.cs.");
         }
 
-        throw new Exception(
-            "Не удалось получить данные ни с одного сервера OpenStreetMap. " +
-            "Проверь подключение к интернету и попробуй ещё раз.",
-            lastException);
+        string longitude = center.Lon.ToString(CultureInfo.InvariantCulture);
+        string latitude = center.Lat.ToString(CultureInfo.InvariantCulture);
+
+        string url =
+            "https://api.geoapify.com/v2/places" +
+            $"?categories={Uri.EscapeDataString(category)}" +
+            $"&filter=circle:{longitude},{latitude},{SearchRadiusMeters}" +
+            $"&bias=proximity:{longitude},{latitude}" +
+            $"&limit={ResultsLimit}" +
+            "&lang=ru" +
+            $"&apiKey={Uri.EscapeDataString(apiKey)}";
+
+        using var response = await Http.GetAsync(url, cancellationToken);
+
+        string responseText = await response.Content.ReadAsStringAsync(
+            cancellationToken);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new HttpRequestException(
+                $"Geoapify вернул ошибку {(int)response.StatusCode}: " +
+                responseText);
+        }
+
+        using var document = JsonDocument.Parse(responseText);
+
+        return ParsePlaces(document.RootElement, type, cancellationToken);
     }
 
     private static List<ServicePlace> ParsePlaces(
@@ -127,49 +98,32 @@ public class ServiceApi
         CancellationToken cancellationToken)
     {
         var places = new List<ServicePlace>();
-
         var seen = new HashSet<string>();
 
-        if (!root.TryGetProperty(
-                "elements",
-                out var elements))
+        if (!root.TryGetProperty("features", out var features) ||
+            features.ValueKind != JsonValueKind.Array)
         {
             return places;
         }
 
-        foreach (var element in elements.EnumerateArray())
+        long id = 1;
+
+        foreach (var feature in features.EnumerateArray())
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (!element.TryGetProperty(
-                    "tags",
-                    out var tags))
+            if (!feature.TryGetProperty("properties", out var properties))
+                continue;
+
+            string placeId = GetString(properties, "place_id");
+
+            if (!string.IsNullOrWhiteSpace(placeId) &&
+                !seen.Add(placeId))
             {
                 continue;
             }
 
-            double lat = GetNumber(element, "lat");
-            double lon = GetNumber(element, "lon");
-
-            if (element.TryGetProperty(
-                    "center",
-                    out var centerElement))
-            {
-                lat = GetNumber(centerElement, "lat");
-                lon = GetNumber(centerElement, "lon");
-            }
-
-            if (lat == 0 && lon == 0)
-                continue;
-
-            long id = GetLong(element, "id");
-
-            string osmType = GetString(element, "type");
-
-            if (!seen.Add($"{osmType}/{id}"))
-                continue;
-
-            string name = GetTag(tags, "name");
+            string name = GetString(properties, "name");
 
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -182,12 +136,48 @@ public class ServiceApi
                 };
             }
 
+            double lat = GetNumber(properties, "lat");
+            double lon = GetNumber(properties, "lon");
+
+            // Если координаты отсутствуют в properties,
+            // пробуем получить их из GeoJSON geometry.
+            if ((lat == 0 && lon == 0) &&
+                feature.TryGetProperty("geometry", out var geometry) &&
+                geometry.TryGetProperty("coordinates", out var coordinates) &&
+                coordinates.ValueKind == JsonValueKind.Array &&
+                coordinates.GetArrayLength() >= 2)
+            {
+                lon = coordinates[0].GetDouble();
+                lat = coordinates[1].GetDouble();
+            }
+
+            if (lat == 0 && lon == 0)
+                continue;
+
+            string address = GetString(properties, "formatted");
+
+            if (string.IsNullOrWhiteSpace(address))
+            {
+                string addressLine1 = GetString(properties, "address_line1");
+                string addressLine2 = GetString(properties, "address_line2");
+
+                address = string.Join(", ",
+                    new[] { addressLine1, addressLine2 }
+                        .Where(s => !string.IsNullOrWhiteSpace(s)));
+            }
+
+            if (string.IsNullOrWhiteSpace(address))
+                address = "Адрес не указан";
+
+            string phone = GetString(properties, "phone");
+
             places.Add(new ServicePlace
             {
-                Id = id,
+                Id = id++,
                 Name = name,
                 Type = type,
-                Address = BuildAddress(tags),
+                Address = address,
+                Phone = phone,
                 Latitude = lat,
                 Longitude = lon
             });
@@ -198,67 +188,11 @@ public class ServiceApi
             .ToList();
     }
 
-    private static string BuildQuery(
-        double lat,
-        double lon,
-        string type)
+    private static string GetString(JsonElement element, string key)
     {
-        string latitude =
-            lat.ToString(CultureInfo.InvariantCulture);
-
-        string longitude =
-            lon.ToString(CultureInfo.InvariantCulture);
-
-        string selectors;
-
-        if (type == "fuel")
-        {
-            selectors = """
-                node["amenity"="fuel"](around:15000,LAT,LON);
-                way["amenity"="fuel"](around:15000,LAT,LON);
-                relation["amenity"="fuel"](around:15000,LAT,LON);
-                """;
-        }
-        else if (type == "workshop")
-        {
-            selectors = """
-                node["shop"="car_repair"](around:15000,LAT,LON);
-                way["shop"="car_repair"](around:15000,LAT,LON);
-                relation["shop"="car_repair"](around:15000,LAT,LON);
-
-                node["amenity"="car_repair"](around:15000,LAT,LON);
-                way["amenity"="car_repair"](around:15000,LAT,LON);
-                relation["amenity"="car_repair"](around:15000,LAT,LON);
-                """;
-        }
-        else
-        {
-            selectors = """
-                node["amenity"="car_wash"](around:15000,LAT,LON);
-                way["amenity"="car_wash"](around:15000,LAT,LON);
-                relation["amenity"="car_wash"](around:15000,LAT,LON);
-                """;
-        }
-
-        selectors = selectors
-            .Replace("LAT", latitude)
-            .Replace("LON", longitude);
-
-        return $"""
-            [out:json][timeout:35];
-            (
-                {selectors}
-            );
-            out center tags;
-            """;
-    }
-
-    private static string GetTag(
-        JsonElement tags,
-        string key)
-    {
-        if (tags.ValueKind == JsonValueKind.Object &&
-            tags.TryGetProperty(key, out var value))
+        if (element.ValueKind == JsonValueKind.Object &&
+            element.TryGetProperty(key, out var value) &&
+            value.ValueKind != JsonValueKind.Null)
         {
             return value.ToString();
         }
@@ -266,54 +200,11 @@ public class ServiceApi
         return "";
     }
 
-    private static string BuildAddress(JsonElement tags)
+    private static double GetNumber(JsonElement element, string key)
     {
-        string street = GetTag(tags, "addr:street");
-
-        string house = GetTag(tags, "addr:housenumber");
-
-        string city = GetTag(tags, "addr:city");
-
-        string streetAddress = string.Join(
-            " ",
-            new[] { street, house }
-                .Where(s => !string.IsNullOrWhiteSpace(s)));
-
-        string address = string.Join(
-            ", ",
-            new[] { streetAddress, city }
-                .Where(s => !string.IsNullOrWhiteSpace(s)));
-
-        return string.IsNullOrWhiteSpace(address)
-            ? "Адрес не указан в OpenStreetMap"
-            : address;
-    }
-
-    private static string GetString(
-        JsonElement element,
-        string key)
-    {
-        return element.TryGetProperty(key, out var value)
-            ? value.ToString()
-            : "";
-    }
-
-    private static double GetNumber(
-        JsonElement element,
-        string key)
-    {
-        return element.TryGetProperty(key, out var value) &&
+        return element.ValueKind == JsonValueKind.Object &&
+               element.TryGetProperty(key, out var value) &&
                value.TryGetDouble(out double number)
-            ? number
-            : 0;
-    }
-
-    private static long GetLong(
-        JsonElement element,
-        string key)
-    {
-        return element.TryGetProperty(key, out var value) &&
-               value.TryGetInt64(out long number)
             ? number
             : 0;
     }
