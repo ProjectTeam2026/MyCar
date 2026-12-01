@@ -53,15 +53,52 @@
                             BackgroundColor="Transparent">
                         <Picker.ItemsSource>
                             <x:Array Type="{x:Type x:String}">
-                                <x:String>Toyota</x:String>
-                                <x:String>BMW</x:String>
-                                <x:String>Mercedes</x:String>
                                 <x:String>Audi</x:String>
-                                <x:String>Kia</x:String>
-                                <x:String>Hyundai</x:String>
-                                <x:String>Lada</x:String>
+                                <x:String>Belgee</x:String>
+                                <x:String>BMW</x:String>
+                                <x:String>Changan</x:String>
+                                <x:String>Chery</x:String>
+                                <x:String>Chevrolet</x:String>
+                                <x:String>Citroen</x:String>
+                                <x:String>Datsun</x:String>
+                                <x:String>Daewoo</x:String>
+                                <x:String>Exeed</x:String>
                                 <x:String>Ford</x:String>
+                                <x:String>Geely</x:String>
+                                <x:String>Haval</x:String>
+                                <x:String>Honda</x:String>
+                                <x:String>Hyundai</x:String>
+                                <x:String>JAC</x:String>
+                                <x:String>Jetour</x:String>
+                                <x:String>Kia</x:String>
+                                <x:String>Lada</x:String>
+                                <x:String>Land Rover</x:String>
+                                <x:String>Lexus</x:String>
+                                <x:String>Li Auto</x:String>
+                                <x:String>Mazda</x:String>
+                                <x:String>Mercedes-Benz</x:String>
+                                <x:String>Mitsubishi</x:String>
+                                <x:String>Moskvich</x:String>
+                                <x:String>Nissan</x:String>
+                                <x:String>Omoda</x:String>
+                                <x:String>Opel</x:String>
+                                <x:String>Peugeot</x:String>
+                                <x:String>Porsche</x:String>
+                                <x:String>Renault</x:String>
+                                <x:String>Skoda</x:String>
+                                <x:String>Solaris</x:String>
+                                <x:String>Subaru</x:String>
+                                <x:String>Suzuki</x:String>
+                                <x:String>Tank</x:String>
+                                <x:String>Tenet</x:String>
+                                <x:String>Tesla</x:String>
+                                <x:String>Toyota</x:String>
+                                <x:String>UAZ</x:String>
                                 <x:String>Volkswagen</x:String>
+                                <x:String>Volvo</x:String>
+                                <x:String>Vortex</x:String>
+                                <x:String>Xcite</x:String>
+                                <x:String>Zeekr</x:String>
                             </x:Array>
                         </Picker.ItemsSource>
                     </Picker>
