@@ -54,13 +54,12 @@ public class ServiceApi
             throw new ArgumentException("Неизвестный тип объектов.");
         }
 
-        string apiKey = GeoapifySettings.ApiKey;
+        string apiKey = GeoapifySettings.ApiKey?.Trim() ?? "";
 
-        if (string.IsNullOrWhiteSpace(apiKey) ||
-            apiKey == "0e7d50f2bf8348eb84fe2940dd8153dd")
+        if (apiKey.Length == 0)
         {
             throw new InvalidOperationException(
-                "Не указан API-ключ Geoapify. Проверь файл GeoapifySettings.cs.");
+                "API-ключ Geoapify пустой");
         }
 
         string longitude = center.Lon.ToString(CultureInfo.InvariantCulture);

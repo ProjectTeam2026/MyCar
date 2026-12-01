@@ -8,5 +8,5 @@ namespace MyCar;
 public static class GeoapifySettings
 {
     public const string ApiKey =
-        "0e7d50f2bf8348eb84fe2940dd8153dd";
+        "3529f26b7d654a068895efd5d3005adf";
 }
