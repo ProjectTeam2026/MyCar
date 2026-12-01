@@ -57,7 +57,7 @@ public class ServiceApi
         string apiKey = GeoapifySettings.ApiKey;
 
         if (string.IsNullOrWhiteSpace(apiKey) ||
-            apiKey == "ВСТАВЬ_СЮДА_СВОЙ_GEOAPIFY_API_KEY")
+            apiKey == "0e7d50f2bf8348eb84fe2940dd8153dd")
         {
             throw new InvalidOperationException(
                 "Не указан API-ключ Geoapify. Проверь файл GeoapifySettings.cs.");
