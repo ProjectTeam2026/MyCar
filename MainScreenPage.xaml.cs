@@ -19,7 +19,10 @@ public partial class MainScreenPage : ContentPage
 
     private void UsefulArticles_Tapped(object sender, TappedEventArgs e)
     {
-
+        if (Application.Current?.Windows.Count > 0)
+        {
+            Application.Current.Windows[0].Page = new NewsPage();
+        }
     }
 
     private void Settings_Tapped(object sender, TappedEventArgs e)
