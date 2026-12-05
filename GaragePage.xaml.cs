@@ -1,3 +1,4 @@
+using Newtonsoft.Json;
 using System.Collections.ObjectModel;
 using System.Text.Json;
 
@@ -16,37 +17,47 @@ public partial class GaragePage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        LoadCars();
+        LoadCarsFromApi();
     }
 
-    private void LoadCars()
+    private async void LoadCarsFromApi()
     {
-        string json = Preferences.Default.Get("MyCars", string.Empty);
-        Cars.Clear();
-
-        if (string.IsNullOrEmpty(json))
+        int userId = Preferences.Default.Get("UserId", 0);
+        if (userId == 0)
         {
-            
-            Cars.Add(new Car { Mark = "Toyota Camry", Number = "А123ВС 77", Color = "Белый", Year = "2020", BodyType = "Седан" });
-            Cars.Add(new Car { Mark = "BMW X5", Number = "В456СD 77", Color = "Черный", Year = "2019", BodyType = "Внедорожник" });
+            await DisplayAlert("Ошибка", "Пользователь не авторизован.", "ОК");
+            return;
         }
-        else
+
+        try
         {
-            
-            var savedCars = JsonSerializer.Deserialize < List < Car>>(json);
-            if (savedCars != null)
+            using var client = new HttpClient();
+            var response = await client.GetAsync($"https://mycarapi-lyubovchernyshova.msk1.amvera.tech/api/Cars/{userId}");
+
+            if (response.IsSuccessStatusCode)
             {
-                foreach (var car in savedCars)
+                var json = await response.Content.ReadAsStringAsync();
+                var carsList = JsonConvert.DeserializeObject<List<Car>>(json);
+
+                Cars.Clear();
+                if (carsList != null)
                 {
-                    Cars.Add(car);
+                    foreach (var car in carsList)
+                    {
+                        Cars.Add(car);
+                    }
                 }
             }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                await DisplayAlert("Ошибка", $"Не удалось загрузить машины: {error}", "ОК");
+            }
         }
-    }
-
-    private async void OnCarListClicked(object sender, EventArgs e)
-    {
-        await DisplayAlert("Список авто", "Пока тут пусто", "OK");
+        catch (Exception ex)
+        {
+            await DisplayAlert("Ошибка", $"Ошибка подключения: {ex.Message}", "ОК");
+        }
     }
 
     private void OnAddCarClicked(object sender, EventArgs e)
@@ -85,14 +96,19 @@ public partial class GaragePage : ContentPage
 
 public class Car
 {
-    public string Mark { get; set; } = string.Empty;
+    public int Id { get; set; }
     public string Number { get; set; } = string.Empty;
-    public string Color { get; set; } = string.Empty;
+    public string Brand { get; set; } = string.Empty;
+    public string Model { get; set; } = string.Empty;
+    public string FuelType { get; set; } = string.Empty;
     public string Year { get; set; } = string.Empty;
-    public string BodyType { get; set; } = string.Empty;
     public string Vin { get; set; } = string.Empty;
-    public string Pts { get; set; } = string.Empty;
+    public string Color { get; set; } = string.Empty;
+    public string PhotoPath { get; set; } = string.Empty;
 
-    public string MarkInitial =>
-        string.IsNullOrWhiteSpace(Mark) ? "?" : Mark.Substring(0, 1).ToUpper();
+    public string Mark => $"{Brand} {Model}";
+
+    public string PhotoUrl => string.IsNullOrEmpty(PhotoPath)
+        ? "placeholder.png" 
+        : $"https://mycarapi-lyubovchernyshova.msk1.amvera.tech/uploads/{PhotoPath}";
 }

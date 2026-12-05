@@ -44,40 +44,37 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate>
                     <Border Margin="0,0,0,16"
-                            Padding="20"
-                            Stroke="#F9F7F0"
+                            Padding="0"
+                            Stroke="#4A4947"
                             StrokeThickness="1"
-                            BackgroundColor="#D8D2C2"
+                            BackgroundColor="#3C3A39"
                             StrokeShape="RoundRectangle 20">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" RowDefinitions="Auto,Auto">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="0" RowDefinitions="Auto,Auto">
 
                             <Border Grid.RowSpan="2" Grid.Column="0"
-                                    WidthRequest="50" HeightRequest="50"
+                                    WidthRequest="150" HeightRequest="100"
                                     StrokeThickness="0"
                                     BackgroundColor="#4A4947"
-                                    StrokeShape="RoundRectangle 16"
-                                    VerticalOptions="Center">
+                                    StrokeShape="RoundRectangle 20,0,20,0"
+                                    VerticalOptions="Fill">
+                                <Image Source="{Binding PhotoUrl}" 
+                                       Aspect="AspectFill" 
+                                       HorizontalOptions="Fill" 
+                                       VerticalOptions="Fill" />
                             </Border>
 
                             <Label Grid.Row="0" Grid.Column="1"
-                                   Text="{Binding Mark}"
+                                   Text="{Binding Number}"
                                    FontFamily="NexaTextLight"
-                                   FontSize="18"
+                                   FontSize="22"
                                    FontAttributes="Bold"
-                                   TextColor="#4A4947"
+                                   TextColor="#F9F7F0"
+                                   Margin="20,15,15,2"
                                    VerticalOptions="End" />
 
-                            <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2">
-                                <Label FontSize="14" FontFamily="NexaTextLight" TextColor="#4A4947">
-                                    <Label.FormattedText>
-                                        <FormattedString>
-                                            <Span Text="{Binding Year}"/>
-                                            <Span Text=" • "/>
-                                            <Span Text="{Binding BodyType}"/>
-                                        </FormattedString>
-                                    </Label.FormattedText>
-                                </Label>
-                                <Label Text="{Binding Number}" FontSize="14" FontFamily="NexaTextLight" TextColor="#B17457" />
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2" Margin="20,0,15,15">
+                                <Label Text="{Binding Mark}" FontSize="14" FontFamily="NexaTextLight" TextColor="#D8D2C2" />
+                                <Label Text="{Binding FuelType}" FontSize="12" FontFamily="NexaTextLight" TextColor="#B17457" />
                             </VerticalStackLayout>
                         </Grid>
                     </Border>
