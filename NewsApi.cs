@@ -1,6 +1,7 @@
 ﻿
 using System.Globalization;
 using System.Text.Json;
+using System.Xml.Linq;
 
 namespace MyCar;
 
@@ -9,7 +10,22 @@ public class NewsApi
     private static readonly HttpClient Http = CreateHttpClient();
 
     private const string ApiUrl =
-        "https://api.gdeltproject.org/api/v2/doc/doc";
+        "https://xn--80ahcnr.xn--p1ai/api/v1/topics/avto/items?limit=100";
+
+    private static readonly string[] FeedUrls =
+    {
+        "https://www.zr.ru/rss-news/",
+        "https://www.drom.ru/export/xml/news.rss"
+    };
+
+    private static readonly SemaphoreSlim LoadLock = new(1, 1);
+
+    private static List<NewsArticle> CachedArticles = new();
+
+    private static DateTime LastUpdate = DateTime.MinValue;
+
+    private static readonly TimeSpan CacheDuration =
+        TimeSpan.FromMinutes(10);
 
     private static HttpClient CreateHttpClient()
     {
@@ -18,162 +34,366 @@ public class NewsApi
             Timeout = TimeSpan.FromSeconds(30)
         };
 
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("MyCar/1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "Mozilla/5.0 MyCar/1.0");
 
         return client;
     }
-
-    private static readonly Dictionary<string, string> Queries = new()
-    {
-        ["Все"] =
-            "(автомобиль OR автомобили OR автомобилист OR автоновости OR ПДД OR ОСАГО OR штрафы OR бензин OR дороги)",
-
-        ["Автоновости"] =
-            "(автомобиль OR автомобили OR автопром OR авторынок OR автоновинки)",
-
-        ["ПДД"] =
-            "(ПДД OR правила дорожного движения OR дорожные правила)",
-
-        ["Штрафы"] =
-            "(штрафы ГИБДД OR камеры ГИБДД OR штраф за нарушение ПДД)",
-
-        ["ОСАГО"] =
-            "(ОСАГО OR автострахование OR страховые выплаты автомобили)",
-
-        ["Дороги"] =
-            "(дороги России OR ремонт дорог OR трассы OR дорожное движение)",
-
-        ["Топливо"] =
-            "(цены на бензин OR цены на дизель OR топливо OR АЗС)"
-    };
 
     public async Task<List<NewsArticle>> GetNewsAsync(
         string category,
         CancellationToken cancellationToken = default)
     {
-        if (!Queries.TryGetValue(category, out string? searchQuery))
+        await LoadLock.WaitAsync(cancellationToken);
+
+        try
         {
-            searchQuery = Queries["Все"];
-        }
-
-        string query = $"{searchQuery} sourcelang:russian";
-
-        string url =
-            $"{ApiUrl}?query={Uri.EscapeDataString(query)}" +
-            "&mode=ArtList" +
-            "&format=json" +
-            "&maxrecords=30" +
-            "&timespan=7d" +
-            "&sort=DateDesc";
-
-        using var response = await Http.GetAsync(url, cancellationToken);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            if ((int)response.StatusCode == 429)
+            if (CachedArticles.Count == 0 ||
+                DateTime.UtcNow - LastUpdate > CacheDuration)
             {
-                throw new HttpRequestException(
-                    "GDELT временно ограничил количество запросов. " +
-                    "Подожди немного и попробуй снова.");
+                List<NewsArticle> loaded;
+
+                try
+                {
+                    loaded = await LoadFromApiAsync(cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        $"Ошибка API новостей: {ex.Message}");
+
+                    loaded = new List<NewsArticle>();
+                }
+
+                if (loaded.Count == 0)
+                {
+                    loaded = await LoadFromRssAsync(cancellationToken);
+                }
+
+                if (loaded.Count > 0)
+                {
+                    CachedArticles = loaded;
+                    LastUpdate = DateTime.UtcNow;
+                }
+                else if (CachedArticles.Count == 0)
+                {
+                    throw new Exception(
+                        "Не удалось загрузить новости. Проверь подключение к интернету.");
+                }
             }
 
-            throw new HttpRequestException(
-                $"Ошибка GDELT: {(int)response.StatusCode} " +
-                $"{response.ReasonPhrase}");
+            return FilterNews(CachedArticles, category);
         }
-
-        string json = await response.Content.ReadAsStringAsync(
-            cancellationToken);
-
-        using var document = JsonDocument.Parse(json);
-
-        JsonElement root = document.RootElement;
-
-        if (!root.TryGetProperty("articles", out JsonElement articles) ||
-            articles.ValueKind != JsonValueKind.Array)
+        finally
         {
-            throw new Exception(
-                "Сервис новостей вернул ответ в неизвестном формате.");
+            LoadLock.Release();
         }
+    }
 
+    private static async Task<List<NewsArticle>> LoadFromApiAsync(
+        CancellationToken cancellationToken)
+    {
         var result = new List<NewsArticle>();
-        var seenUrls = new HashSet<string>();
 
-        foreach (JsonElement item in articles.EnumerateArray())
+        string? nextUrl = ApiUrl;
+
+        DateTime monthAgo = DateTime.UtcNow.AddDays(-30);
+
+   
+        for (int page = 0; page < 10 && !string.IsNullOrEmpty(nextUrl); page++)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            string articleUrl = GetString(item, "url");
-            string title = GetString(item, "title");
+            using var response = await Http.GetAsync(
+                nextUrl,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
 
-            if (string.IsNullOrWhiteSpace(articleUrl) ||
-                string.IsNullOrWhiteSpace(title))
+            response.EnsureSuccessStatusCode();
+
+            await using var stream =
+                await response.Content.ReadAsStreamAsync(
+                    cancellationToken);
+
+            using var document = await JsonDocument.ParseAsync(
+                stream,
+                cancellationToken: cancellationToken);
+
+            JsonElement root = document.RootElement;
+
+            if (!root.TryGetProperty("data", out JsonElement data) ||
+                data.ValueKind != JsonValueKind.Array)
             {
-                continue;
+                break;
             }
 
-            if (!Uri.TryCreate(articleUrl, UriKind.Absolute, out Uri? parsedUri) ||
-                (parsedUri.Scheme != Uri.UriSchemeHttp &&
-                 parsedUri.Scheme != Uri.UriSchemeHttps))
+            DateTime oldestDate = DateTime.MaxValue;
+
+            foreach (JsonElement item in data.EnumerateArray())
             {
-                continue;
+                string title = GetString(item, "title");
+                string url = GetString(item, "url");
+                string date = GetString(item, "published_at");
+                string image = GetString(item, "image");
+
+                string source = "";
+
+                if (item.TryGetProperty("source", out JsonElement sourceElement))
+                {
+                    source = GetString(sourceElement, "host");
+                }
+
+                if (!DateTimeOffset.TryParse(
+                    date,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal |
+                    DateTimeStyles.AdjustToUniversal,
+                    out DateTimeOffset published))
+                {
+                    continue;
+                }
+
+                DateTime publishedAt = published.UtcDateTime;
+
+                if (publishedAt < oldestDate)
+                    oldestDate = publishedAt;
+
+                if (publishedAt < monthAgo)
+                    continue;
+
+                if (string.IsNullOrWhiteSpace(source) &&
+                    Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
+                {
+                    source = uri.Host.Replace("www.", "");
+                }
+
+                if (string.IsNullOrWhiteSpace(title) ||
+                    !Uri.TryCreate(url, UriKind.Absolute, out Uri? articleUri) ||
+                    (articleUri.Scheme != Uri.UriSchemeHttp &&
+                     articleUri.Scheme != Uri.UriSchemeHttps))
+                {
+                    continue;
+                }
+
+                result.Add(new NewsArticle
+                {
+                    Title = title.Trim(),
+                    Url = url,
+                    Source = source,
+                    ImageUrl = image,
+                    PublishedAt = publishedAt,
+                    Category = "Автоновости"
+                });
             }
 
-            if (!seenUrls.Add(articleUrl))
-                continue;
+         
+            if (oldestDate < monthAgo)
+                break;
 
-            string domain = GetString(item, "domain");
-            string image = GetString(item, "socialimage");
-            string date = GetString(item, "seendate");
+            nextUrl = null;
 
-            result.Add(new NewsArticle
+            if (root.TryGetProperty("meta", out JsonElement meta) &&
+                meta.TryGetProperty("next_url", out JsonElement next))
             {
-                Title = title,
-                Url = articleUrl,
-                Source = string.IsNullOrWhiteSpace(domain)
-                    ? "Источник неизвестен"
-                    : domain,
-                ImageUrl = image,
-                PublishedAt = ParseDate(date),
-                Category = category
-            });
+                nextUrl = next.GetString();
+            }
         }
 
-        return result
-            .OrderByDescending(article => article.PublishedAt)
-            .ToList();
+        return RemoveDuplicates(result);
     }
 
     private static string GetString(JsonElement element, string property)
     {
-        return element.TryGetProperty(property, out JsonElement value) &&
-               value.ValueKind != JsonValueKind.Null
-            ? value.ToString()
-            : "";
+        if (element.TryGetProperty(property, out JsonElement value) &&
+            value.ValueKind == JsonValueKind.String)
+        {
+            return value.GetString() ?? "";
+        }
+
+        return "";
     }
 
-    private static DateTime ParseDate(string value)
+    // Резервная RSS
+    private static async Task<List<NewsArticle>> LoadFromRssAsync(
+        CancellationToken cancellationToken)
     {
-        if (DateTime.TryParseExact(
-            value,
-            "yyyyMMdd'T'HHmmss'Z'",
+        var result = new List<NewsArticle>();
+
+        foreach (string feedUrl in FeedUrls)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            try
+            {
+                using var response = await Http.GetAsync(
+                    feedUrl,
+                    cancellationToken);
+
+                response.EnsureSuccessStatusCode();
+
+                await using var stream =
+                    await response.Content.ReadAsStreamAsync(
+                        cancellationToken);
+
+                var document = await XDocument.LoadAsync(
+                    stream,
+                    LoadOptions.None,
+                    cancellationToken);
+
+                XNamespace media =
+                    "http://search.yahoo.com/mrss/";
+
+                foreach (var item in document.Descendants("item"))
+                {
+                    string title = item.Element("title")?.Value ?? "";
+                    string url = item.Element("link")?.Value ?? "";
+                    string date = item.Element("pubDate")?.Value ?? "";
+
+                    string image =
+                        item.Element("enclosure")?.Attribute("url")?.Value ??
+                        item.Element(media + "thumbnail")?.Attribute("url")?.Value ??
+                        "";
+
+                    AddRssArticle(
+                        result,
+                        title,
+                        url,
+                        date,
+                        image);
+                }
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(
+                    $"Ошибка RSS {feedUrl}: {ex.Message}");
+            }
+        }
+
+        DateTime monthAgo = DateTime.UtcNow.AddDays(-30);
+
+        return RemoveDuplicates(result)
+            .Where(article =>
+                article.PublishedAt != DateTime.MinValue &&
+                article.PublishedAt >= monthAgo)
+            .ToList();
+    }
+
+    private static void AddRssArticle(
+        List<NewsArticle> result,
+        string title,
+        string url,
+        string date,
+        string image)
+    {
+        title = title.Trim();
+        url = url.Trim();
+
+        if (string.IsNullOrWhiteSpace(title) ||
+            !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp &&
+             uri.Scheme != Uri.UriSchemeHttps))
+        {
+            return;
+        }
+
+        DateTime published = DateTime.MinValue;
+
+        if (DateTimeOffset.TryParse(
+            date,
             CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal |
             DateTimeStyles.AdjustToUniversal,
-            out DateTime date))
+            out DateTimeOffset parsed))
         {
-            return date;
+            published = parsed.UtcDateTime;
         }
 
-        if (DateTime.TryParse(
-            value,
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.AssumeUniversal,
-            out date))
+        result.Add(new NewsArticle
         {
-            return date;
-        }
+            Title = title,
+            Url = url,
+            Source = uri.Host.Replace("www.", ""),
+            ImageUrl = image,
+            PublishedAt = published,
+            Category = "Автоновости"
+        });
+    }
 
-        return DateTime.MinValue;
+    private static List<NewsArticle> RemoveDuplicates(
+        List<NewsArticle> articles)
+    {
+        return articles
+            .Where(article => !string.IsNullOrWhiteSpace(article.Url))
+            .GroupBy(
+                article => article.Url.Trim(),
+                StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .OrderByDescending(article => article.PublishedAt)
+            .ToList();
+    }
+
+    private static List<NewsArticle> FilterNews(
+        List<NewsArticle> articles,
+        string category)
+    {
+        if (category == "Все")
+            return articles.ToList();
+
+        string[] keywords = category switch
+        {
+            "Автоновости" => new[]
+            {
+                "автомобиль", "машины", "авто", "автопром",
+                "модель", "двигатель", "кроссовер", "седан"
+            },
+
+            "ПДД" => new[]
+            {
+                "пдд", "правил дорожного движения",
+                "дорожное", "гибдд", "гаи"
+            },
+
+            "Штрафы" => new[]
+            {
+                "штраф", "камера", "нарушение",
+                "лишение прав", "скорость"
+            },
+
+            "ОСАГО" => new[]
+            {
+                "осаго", "страхование", "полис",
+                "страховщик", "автострахование"
+            },
+
+            "Дороги" => new[]
+            {
+                "дороги", "трасса", "ремонт дорог",
+                "пробки", "движение"
+            },
+
+            "Топливо" => new[]
+            {
+                "бензин", "дизель", "топливо",
+                "азс", "заправка"
+            },
+
+            _ => Array.Empty<string>()
+        };
+
+        if (keywords.Length == 0)
+            return articles.ToList();
+
+        return articles
+            .Where(article =>
+                keywords.Any(keyword =>
+                    article.Title.Contains(
+                        keyword,
+                        StringComparison.OrdinalIgnoreCase)))
+            .ToList();
     }
 }
