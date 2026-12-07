@@ -57,6 +57,11 @@ public partial class LoginPage : ContentPage
 
             if (response.IsSuccessStatusCode)
             {
+                var responseJson = await response.Content.ReadAsStringAsync();
+                var result = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(responseJson);
+
+                Preferences.Default.Set("UserId", (int)result.userId);
+
                 if (Application.Current?.Windows.Count > 0)
                 {
                     Application.Current.Windows[0].Page = new MainScreenPage();

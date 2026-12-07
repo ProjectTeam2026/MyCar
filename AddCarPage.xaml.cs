@@ -1,14 +1,35 @@
-
-
-using System.Text.Json;
+using Newtonsoft.Json;
+using System.Text;
 
 namespace MyCar;
 
 public partial class AddCarPage : ContentPage
 {
+    private string _selectedPhotoPath = "";
+
     public AddCarPage()
     {
         InitializeComponent();
+    }
+
+    private async void OnPickPhotoClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var photo = await MediaPicker.PickPhotoAsync();
+            if (photo != null)
+            {
+                _selectedPhotoPath = photo.FullPath;
+                CarPhoto.Source = ImageSource.FromFile(_selectedPhotoPath);
+                CarPhoto.IsVisible = true;
+
+                PickPhotoButton.IsVisible = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Ошибка", $"Не удалось выбрать фото: {ex.Message}", "ОК");
+        }
     }
 
     private async void OnSaveClicked(object sender, EventArgs e)
@@ -31,37 +52,66 @@ public partial class AddCarPage : ContentPage
             return;
         }
 
-        var newCar = new Car
+        int userId = Preferences.Default.Get("UserId", 0);
+        if (userId == 0)
         {
-            Mark = $"{PickerBrand.SelectedItem} {EntryModel.Text}",
-            Number = EntryPlate.Text,
-            Year = EntryYear.Text,
-            Vin = EntryVin.Text,
-            Pts = EntryPts.Text,
-            BodyType = "Автомобиль",
-            Color = "Не указан"
-        };
-
-        string json = Preferences.Default.Get("MyCars", string.Empty);
-        List<Car> carsList;
-
-        if (string.IsNullOrEmpty(json))
-        {
-            carsList = new List<Car>();
-        }
-        else
-        {
-            carsList = JsonSerializer.Deserialize < List < Car>>(json) ?? new List<Car>();
+            await DisplayAlert("Ошибка", "Пользователь не авторизован. Войдите заново.", "ОК");
+            return;
         }
 
-        carsList.Add(newCar);
-        Preferences.Default.Set("MyCars", JsonSerializer.Serialize(carsList));
-
-        await DisplayAlert("Успех", "Автомобиль добавлен!", "ОК");
-
-        if (Application.Current?.Windows.Count > 0)
+        try
         {
-            Application.Current.Windows[0].Page = new GaragePage();
+            var saveButton = (Button)sender;
+            saveButton.IsEnabled = false;
+            saveButton.Text = "СОХРАНЕНИЕ...";
+
+            using var client = new HttpClient();
+            using var form = new MultipartFormDataContent();
+
+            form.Add(new StringContent(userId.ToString()), "UserId");
+            form.Add(new StringContent(EntryPlate.Text?.Trim() ?? ""), "Number");
+            form.Add(new StringContent(PickerBrand.SelectedItem?.ToString() ?? ""), "Brand");
+            form.Add(new StringContent(EntryModel.Text?.Trim() ?? ""), "Model");
+            form.Add(new StringContent(PickerFuel.SelectedItem?.ToString() ?? "Не указан"), "FuelType");
+            form.Add(new StringContent(EntryYear.Text?.Trim() ?? ""), "Year");
+            form.Add(new StringContent(EntryVin.Text?.Trim() ?? ""), "Vin");
+            form.Add(new StringContent(EntryColor.Text?.Trim() ?? "Не указан"), "Color");
+
+            if (!string.IsNullOrEmpty(_selectedPhotoPath) && File.Exists(_selectedPhotoPath))
+            {
+                var fileBytes = await File.ReadAllBytesAsync(_selectedPhotoPath);
+                var fileContent = new ByteArrayContent(fileBytes);
+                fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/jpeg");
+                form.Add(fileContent, "photo", Path.GetFileName(_selectedPhotoPath));
+            }
+
+            var response = await client.PostAsync(
+                "https://mycarapi-lyubovchernyshova.msk1.amvera.tech/api/Cars",
+                form);
+
+            if (response.IsSuccessStatusCode)
+            {
+                await DisplayAlert("Успех", "Автомобиль добавлен!", "ОК");
+                if (Application.Current?.Windows.Count > 0)
+                {
+                    Application.Current.Windows[0].Page = new GaragePage();
+                }
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                await DisplayAlert("Ошибка", $"Ошибка сервера: {error}", "ОК");
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Ошибка", $"Ошибка подключения: {ex.Message}", "ОК");
+        }
+        finally
+        {
+            var saveButton = (Button)sender;
+            saveButton.IsEnabled = true;
+            saveButton.Text = "Сохранить авто";
         }
     }
 

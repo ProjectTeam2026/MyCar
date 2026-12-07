@@ -15,14 +15,13 @@
                     HorizontalOptions="Start" 
                     Padding="0" 
                     Clicked="BackButton_Clicked" />
-            
+
             <Label Text="Новый автомобиль"
                    FontFamily="Vetrino"
                    FontSize="32"
                    TextColor="#F9F7F0"
                    Margin="0,0,0,10" />
 
-            
             <VerticalStackLayout Spacing="6">
                 <Label Text="Гос. номер" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
                 <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
@@ -30,7 +29,7 @@
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
                     <Entry x:Name="EntryPlate"
-                           Placeholder="А123БВ777"
+                           Placeholder="А123BВ777"
                            FontFamily="NexaTextLight"
                            TextColor="#4A4947"
                            PlaceholderColor="#797775"
@@ -38,9 +37,8 @@
                 </Border>
             </VerticalStackLayout>
 
-            
             <VerticalStackLayout Spacing="6">
-                <Label Text="Марка" TextColor="#F9F7F0" FontFamily="NexaText" FontSize="14" />
+                <Label Text="Марка" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
                 <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
@@ -53,14 +51,22 @@
                             BackgroundColor="Transparent">
                         <Picker.ItemsSource>
                             <x:Array Type="{x:Type x:String}">
-                                <x:String>Toyota</x:String>
-                                <x:String>BMW</x:String>
-                                <x:String>Mercedes</x:String>
                                 <x:String>Audi</x:String>
-                                <x:String>Kia</x:String>
-                                <x:String>Hyundai</x:String>
-                                <x:String>Lada</x:String>
+                                <x:String>BMW</x:String>
+                                <x:String>Chery</x:String>
                                 <x:String>Ford</x:String>
+                                <x:String>Geely</x:String>
+                                <x:String>Haval</x:String>
+                                <x:String>Hyundai</x:String>
+                                <x:String>Kia</x:String>
+                                <x:String>Lada</x:String>
+                                <x:String>Mazda</x:String>
+                                <x:String>Mercedes-Benz</x:String>
+                                <x:String>Mitsubishi</x:String>
+                                <x:String>Nissan</x:String>
+                                <x:String>Renault</x:String>
+                                <x:String>Skoda</x:String>
+                                <x:String>Toyota</x:String>
                                 <x:String>Volkswagen</x:String>
                             </x:Array>
                         </Picker.ItemsSource>
@@ -68,7 +74,6 @@
                 </Border>
             </VerticalStackLayout>
 
-            
             <VerticalStackLayout Spacing="6">
                 <Label Text="Модель" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
                 <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
@@ -84,7 +89,30 @@
                 </Border>
             </VerticalStackLayout>
 
-            
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Тип топлива" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Picker x:Name="PickerFuel"
+                            Title="Выберите топливо"
+                            FontFamily="NexaTextLight"
+                            TextColor="#4A4947"
+                            TitleColor="#797775"
+                            BackgroundColor="Transparent">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>Бензин</x:String>
+                                <x:String>Дизель</x:String>
+                                <x:String>Электро</x:String>
+                                <x:String>Гибрид</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                </Border>
+            </VerticalStackLayout>
+
             <VerticalStackLayout Spacing="6">
                 <Label Text="Год выпуска" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
                 <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
@@ -102,7 +130,21 @@
                 </Border>
             </VerticalStackLayout>
 
-            
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Цвет" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+                    <Entry x:Name="EntryColor"
+                           Placeholder="Белый, черный..."
+                           FontFamily="NexaTextLight"
+                           TextColor="#4A4947"
+                           PlaceholderColor="#797775"
+                           BackgroundColor="Transparent" />
+                </Border>
+            </VerticalStackLayout>
+
             <VerticalStackLayout Spacing="6">
                 <Label Text="VIN (необязательно)" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
                 <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
@@ -119,23 +161,26 @@
                 </Border>
             </VerticalStackLayout>
 
-            
             <VerticalStackLayout Spacing="6">
-                <Label Text="ПТС (необязательно)" TextColor="#F9F7F0" FontFamily="NexaText" FontSize="14" />
-                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
+                <Label Text="Фото автомобиля" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
+                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12" HeightRequest="250">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
-                    <Entry x:Name="EntryPts"
-                           Placeholder="77 АА 123456"
-                           FontFamily="NexaTextLight"
-                           TextColor="#4A4947"
-                           PlaceholderColor="#797775"
-                           BackgroundColor="Transparent" />
+                    <Grid>
+                        <Image x:Name="CarPhoto" Aspect="AspectFill" IsVisible="False" />
+                        <Button x:Name="PickPhotoButton" WidthRequest="300" HeightRequest="220" Text="Выбрать фото"
+                                FontFamily="NexaTextLight"
+                                FontSize="18"
+                                BackgroundColor="Transparent"
+                                TextColor="#4A4947"
+                                Clicked="OnPickPhotoClicked"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                    </Grid>
                 </Border>
             </VerticalStackLayout>
 
-            
             <Button Text="Сохранить авто"
                     FontFamily="NexaTextLight"
                     FontSize="16"
