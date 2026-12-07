@@ -1,6 +1,7 @@
 ﻿
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace MyCar;
@@ -8,6 +9,9 @@ namespace MyCar;
 public class NewsApi
 {
     private static readonly HttpClient Http = CreateHttpClient();
+
+    private static readonly SemaphoreSlim LoadLock = new(1, 1);
+    private static readonly SemaphoreSlim ImageLock = new(3, 3);
 
     private const string ApiUrl =
         "https://xn--80ahcnr.xn--p1ai/api/v1/topics/avto/items?limit=100";
@@ -17,8 +21,6 @@ public class NewsApi
         "https://www.zr.ru/rss-news/",
         "https://www.drom.ru/export/xml/news.rss"
     };
-
-    private static readonly SemaphoreSlim LoadLock = new(1, 1);
 
     private static List<NewsArticle> CachedArticles = new();
 
@@ -57,6 +59,10 @@ public class NewsApi
                 {
                     loaded = await LoadFromApiAsync(cancellationToken);
                 }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
                 catch (Exception ex)
                 {
                     System.Diagnostics.Debug.WriteLine(
@@ -90,6 +96,7 @@ public class NewsApi
         }
     }
 
+    // Загрузка новостей из основного API
     private static async Task<List<NewsArticle>> LoadFromApiAsync(
         CancellationToken cancellationToken)
     {
@@ -99,8 +106,9 @@ public class NewsApi
 
         DateTime monthAgo = DateTime.UtcNow.AddDays(-30);
 
-   
-        for (int page = 0; page < 10 && !string.IsNullOrEmpty(nextUrl); page++)
+        for (int page = 0;
+             page < 10 && !string.IsNullOrEmpty(nextUrl);
+             page++)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -138,7 +146,8 @@ public class NewsApi
 
                 string source = "";
 
-                if (item.TryGetProperty("source", out JsonElement sourceElement))
+                if (item.TryGetProperty(
+                    "source", out JsonElement sourceElement))
                 {
                     source = GetString(sourceElement, "host");
                 }
@@ -168,7 +177,10 @@ public class NewsApi
                 }
 
                 if (string.IsNullOrWhiteSpace(title) ||
-                    !Uri.TryCreate(url, UriKind.Absolute, out Uri? articleUri) ||
+                    !Uri.TryCreate(
+                        url,
+                        UriKind.Absolute,
+                        out Uri? articleUri) ||
                     (articleUri.Scheme != Uri.UriSchemeHttp &&
                      articleUri.Scheme != Uri.UriSchemeHttps))
                 {
@@ -186,7 +198,6 @@ public class NewsApi
                 });
             }
 
-         
             if (oldestDate < monthAgo)
                 break;
 
@@ -202,9 +213,13 @@ public class NewsApi
         return RemoveDuplicates(result);
     }
 
-    private static string GetString(JsonElement element, string property)
+    // Получение строки из JSON
+    private static string GetString(
+        JsonElement element,
+        string property)
     {
-        if (element.TryGetProperty(property, out JsonElement value) &&
+        if (element.TryGetProperty(
+            property, out JsonElement value) &&
             value.ValueKind == JsonValueKind.String)
         {
             return value.GetString() ?? "";
@@ -213,7 +228,95 @@ public class NewsApi
         return "";
     }
 
-    // Резервная RSS
+    // Фоновое получение фотографии со страницы статьи
+    public async Task<string> GetArticleImageAsync(
+        string articleUrl,
+        CancellationToken cancellationToken = default)
+    {
+        if (!Uri.TryCreate(
+            articleUrl,
+            UriKind.Absolute,
+            out Uri? uri))
+        {
+            return "";
+        }
+
+        await ImageLock.WaitAsync(cancellationToken);
+
+        try
+        {
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                uri);
+
+            request.Headers.UserAgent.ParseAdd(
+                "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36");
+
+            using var response = await Http.SendAsync(
+                request,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+                return "";
+
+            string html = await response.Content.ReadAsStringAsync(
+                cancellationToken);
+
+            string[] patterns =
+            {
+                "<meta[^>]+property=[\"']og:image[\"'][^>]+content=[\"']([^\"']+)",
+                "<meta[^>]+content=[\"']([^\"']+)[\"'][^>]+property=[\"']og:image[\"']",
+                "<meta[^>]+name=[\"']twitter:image[\"'][^>]+content=[\"']([^\"']+)",
+                "<meta[^>]+content=[\"']([^\"']+)[\"'][^>]+name=[\"']twitter:image[\"']"
+            };
+
+            foreach (string pattern in patterns)
+            {
+                Match match = Regex.Match(
+                    html,
+                    pattern,
+                    RegexOptions.IgnoreCase);
+
+                if (!match.Success)
+                    continue;
+
+                string imageUrl =
+                    System.Net.WebUtility.HtmlDecode(
+                        match.Groups[1].Value);
+
+                if (Uri.TryCreate(
+                    uri,
+                    imageUrl,
+                    out Uri? absoluteImage) &&
+                    (absoluteImage.Scheme == Uri.UriSchemeHttps ||
+                     absoluteImage.Scheme == Uri.UriSchemeHttp))
+                {
+                    return absoluteImage.AbsoluteUri;
+                }
+            }
+
+            return "";
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(
+                $"Ошибка получения изображения: {articleUrl}. {ex.Message}");
+
+            return "";
+        }
+        finally
+        {
+            ImageLock.Release();
+        }
+    }
+
+    // Резервная загрузка RSS
     private static async Task<List<NewsArticle>> LoadFromRssAsync(
         CancellationToken cancellationToken)
     {
@@ -294,7 +397,10 @@ public class NewsApi
         url = url.Trim();
 
         if (string.IsNullOrWhiteSpace(title) ||
-            !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) ||
+            !Uri.TryCreate(
+                url,
+                UriKind.Absolute,
+                out Uri? uri) ||
             (uri.Scheme != Uri.UriSchemeHttp &&
              uri.Scheme != Uri.UriSchemeHttps))
         {
@@ -324,11 +430,13 @@ public class NewsApi
         });
     }
 
+    // Удаление дубликатов
     private static List<NewsArticle> RemoveDuplicates(
         List<NewsArticle> articles)
     {
         return articles
-            .Where(article => !string.IsNullOrWhiteSpace(article.Url))
+            .Where(article =>
+                !string.IsNullOrWhiteSpace(article.Url))
             .GroupBy(
                 article => article.Url.Trim(),
                 StringComparer.OrdinalIgnoreCase)
@@ -337,6 +445,7 @@ public class NewsApi
             .ToList();
     }
 
+    // Фильтрация по категориям
     private static List<NewsArticle> FilterNews(
         List<NewsArticle> articles,
         string category)

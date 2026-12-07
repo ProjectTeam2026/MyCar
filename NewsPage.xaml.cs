@@ -60,6 +60,7 @@ public partial class NewsPage : ContentPage
         }
     }
 
+    // Загрузка новостей
     private async Task LoadNewsAsync()
     {
         _loadCts?.Cancel();
@@ -90,12 +91,12 @@ public partial class NewsPage : ContentPage
             }
 
             StatusLabel.Text = news.Count > 0
-                ? $"Найдено новостей: {news.Count} · Источник: GDELT"
+                ? $"Найдено новостей: {news.Count}"
                 : "По этой категории пока ничего не найдено.";
         }
         catch (OperationCanceledException)
         {
-            // Предыдущий запрос отменён при выборе другой категории.
+            // Предыдущий запрос отменён.
         }
         catch (Exception ex)
         {
@@ -123,12 +124,13 @@ public partial class NewsPage : ContentPage
         }
     }
 
-    private async void OnArticleTapped(object sender, TappedEventArgs e)
+    // Открытие полной статьи
+    private async void OnArticleTapped(
+        object sender,
+        TappedEventArgs e)
     {
-        if (sender is not TapGestureRecognizer gesture)
-            return;
-
-        if (gesture.CommandParameter is not NewsArticle article)
+        if (sender is not BindableObject element ||
+            element.BindingContext is not NewsArticle article)
             return;
 
         if (string.IsNullOrWhiteSpace(article.Url))
@@ -136,7 +138,7 @@ public partial class NewsPage : ContentPage
 
         try
         {
-            await Launcher.OpenAsync(article.Url);
+            await Navigation.PushModalAsync(new ArticlePage(article));
         }
         catch (Exception ex)
         {
@@ -154,6 +156,7 @@ public partial class NewsPage : ContentPage
         base.OnDisappearing();
     }
 
+    // Нижняя навигация
     private void Home_Tapped(object sender, TappedEventArgs e)
     {
         if (Application.Current?.Windows.Count > 0)
@@ -190,4 +193,64 @@ public partial class NewsPage : ContentPage
             Application.Current.Windows[0].Page = new ProfilePage();
         }
     }
+
+    // Страница просмотра полной статьи
+    public class ArticlePage : ContentPage
+    {
+        public ArticlePage(NewsArticle article)
+        {
+            Title = article.Title;
+            BackgroundColor = Color.FromArgb("#4A4947");
+
+            var backButton = new Button
+            {
+                Text = "‹  Назад к новостям",
+                BackgroundColor = Color.FromArgb("#B17457"),
+                TextColor = Color.FromArgb("#F9F7F0"),
+                FontFamily = "NexaTextLight",
+                FontSize = 15,
+                CornerRadius = 12,
+                HorizontalOptions = LayoutOptions.Start
+            };
+
+            backButton.Clicked += async (sender, args) =>
+            {
+                await Navigation.PopModalAsync();
+            };
+
+            var titleLabel = new Label
+            {
+                Text = article.Title,
+                FontFamily = "Vetrino",
+                FontSize = 23,
+                TextColor = Color.FromArgb("#F9F7F0"),
+                Margin = new Thickness(15, 10)
+            };
+
+            var webView = new WebView
+            {
+                Source = new UrlWebViewSource
+                {
+                    Url = article.Url
+                }
+            };
+
+            var grid = new Grid
+            {
+                RowDefinitions =
+                {
+                    new RowDefinition { Height = GridLength.Auto },
+                    new RowDefinition { Height = GridLength.Auto },
+                    new RowDefinition { Height = GridLength.Star }
+                }
+            };
+
+            grid.Add(backButton, 0, 0);
+            grid.Add(titleLabel, 0, 1);
+            grid.Add(webView, 0, 2);
+
+            Content = grid;
+        }
+    }
 }
+

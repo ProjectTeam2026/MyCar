@@ -175,8 +175,10 @@
                                         StrokeShape="RoundRectangle 10"
                                         VerticalOptions="Start">
 
-                                    <Image Source="{Binding ImageUrl}"
-                                           Aspect="AspectFill" />
+                                    <Image Source="news2.png"
+                                             Aspect="AspectFit"
+                                      WidthRequest="65"
+                                         HeightRequest="65" />
 
                                 </Border>
 
