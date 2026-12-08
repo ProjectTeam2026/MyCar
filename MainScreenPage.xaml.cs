@@ -73,9 +73,18 @@ public partial class MainScreenPage : ContentPage
         }
     }
 
-    private void Settings_Tapped(object sender, TappedEventArgs e)
+    private async void Settings_Tapped(object sender, TappedEventArgs e)
     {
+        bool answer = await DisplayAlertAsync(
+            "Выход",
+            "Вы действительно хотите выйти из приложения?",
+            "Выйти",
+            "Отмена");
 
+        if (answer)
+        {
+            Application.Current?.Quit();
+        }
     }
 
     private void Home_Tapped(object sender, TappedEventArgs e)

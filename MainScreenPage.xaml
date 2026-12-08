@@ -57,8 +57,18 @@
                         <TapGestureRecognizer Tapped="ServiceHistory_Tapped"/>
                     </Border.GestureRecognizers>
                     <VerticalStackLayout VerticalOptions="Center">
-                        <Image Source="history.png" WidthRequest="50" HeightRequest="50" Margin="0,0,0,5"/>
-                        <Label Text="История обслуживания" TextColor="#4A4947" FontSize="16" FontFamily="NexaTextLight" FontAttributes="Bold" HorizontalTextAlignment="Center" Margin="10,5,10,0"/>
+                        <Image Source="fuel_calculator.png"
+               WidthRequest="70"
+               HeightRequest="70"
+               Aspect="AspectFit"
+               Margin="0,0,0,5"/>
+                        <Label Text="Рассчитать топливо"
+               TextColor="#4A4947"
+               FontSize="16"
+               FontFamily="NexaTextLight"
+               FontAttributes="Bold"
+               HorizontalTextAlignment="Center"
+               Margin="10,5,10,0" TranslationY="-10"/>
                     </VerticalStackLayout>
                 </Border>
 
@@ -72,20 +82,38 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Border Grid.Column="1" Grid.Row="1" BackgroundColor="#D8D2C2" Stroke="#F9F7F0" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="10" Margin="5,5,0,0" HeightRequest="140">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="Settings_Tapped"/>
-                    </Border.GestureRecognizers>
-                    <VerticalStackLayout VerticalOptions="Center">
-                        <Image Source="settings.png" WidthRequest="50" HeightRequest="50" Margin="0,0,0,5"/>
-                        <Label Text="Настройки" TextColor="#4A4947" FontSize="16" FontFamily="NexaTextLight" FontAttributes="Bold" HorizontalTextAlignment="Center" Margin="0,5,0,0"/>
-                    </VerticalStackLayout>
-                </Border>
-            </Grid>
-        </VerticalStackLayout>
 
+                <Border Grid.Column="1" Grid.Row="1"
+        BackgroundColor="#D8D2C2"
+        Stroke="#F9F7F0"
+        StrokeThickness="1"
+        StrokeShape="RoundRectangle 16"
+        Padding="10"
+        Margin="5,5,0,0"
+        HeightRequest="140">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="Settings_Tapped"/>
+            </Border.GestureRecognizers>
+            <VerticalStackLayout VerticalOptions="Center">
+                <Image Source="exit.png"
+               WidthRequest="80"
+               HeightRequest="80"
+               Aspect="AspectFit"
+               Margin="0,0,0,5"/>
+                <Label Text="Выход"
+               TextColor="#4A4947"
+               FontSize="16"
+               FontFamily="NexaTextLight"
+               FontAttributes="Bold"
+               HorizontalTextAlignment="Center"
+               Margin="0,5,0,0" TranslationY="-14"/>
+            </VerticalStackLayout>
+        </Border>
 
-        <Border Grid.Row="1" Margin="5,30,5,20" BackgroundColor="#B17457" StrokeThickness="0" StrokeShape="RoundRectangle 45" Padding="10">
+    </Grid>
+    </VerticalStackLayout>
+
+    <Border Grid.Row="1" Margin="5,30,5,20" BackgroundColor="#B17457" StrokeThickness="0" StrokeShape="RoundRectangle 45" Padding="10">
             <HorizontalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Margin="10,0,10,0" Spacing="10">
                 <Border StrokeThickness="0" Stroke="Transparent" HeightRequest="75" WidthRequest="65">
                     <Border.GestureRecognizers>
@@ -156,7 +184,7 @@
                         <Label Grid.Row="1" Text="Профиль" TextColor="#F9F7F0" FontSize="16" FontFamily="NexaTextLight" FontAttributes="Bold" HorizontalOptions="Center"/>
                     </Grid>
                 </Border>
-            </HorizontalStackLayout>
-        </Border>
-    </Grid>
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
 </ContentPage>
