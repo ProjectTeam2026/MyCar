@@ -1,6 +1,5 @@
 
 using System.Collections.ObjectModel;
-using System.Globalization;
 using Yandex.MapKit.Maui;
 
 namespace MyCar;
@@ -9,6 +8,7 @@ public partial class ServicePage : ContentPage
 {
     private readonly ServiceApi _serviceApi = new();
     private readonly ObservableCollection<ServicePlace> _places = new();
+    private readonly Dictionary<MapPin, ServicePlace> _pinPlaces = new();
 
     private CancellationTokenSource? _loadCts;
     private string _selectedType = "fuel";
@@ -75,6 +75,7 @@ public partial class ServicePage : ContentPage
         };
     }
 
+    // Вкладка «Заправки»
     private async void OnFuelTabClicked(object sender, EventArgs e)
     {
         _selectedType = "fuel";
@@ -82,6 +83,7 @@ public partial class ServicePage : ContentPage
         await LoadPlacesAsync();
     }
 
+    // Вкладка «СТО»
     private async void OnServiceTabClicked(object sender, EventArgs e)
     {
         _selectedType = "workshop";
@@ -89,6 +91,7 @@ public partial class ServicePage : ContentPage
         await LoadPlacesAsync();
     }
 
+    // Вкладка «Мойки»
     private async void OnWashTabClicked(object sender, EventArgs e)
     {
         _selectedType = "wash";
@@ -96,6 +99,7 @@ public partial class ServicePage : ContentPage
         await LoadPlacesAsync();
     }
 
+    // Вкладка «Эвакуаторы»
     private void OnTowTabClicked(object sender, EventArgs e)
     {
         _loadCts?.Cancel();
@@ -108,6 +112,9 @@ public partial class ServicePage : ContentPage
         MapTitle.IsVisible = false;
 
         YandexMap.Pins.Clear();
+        _pinPlaces.Clear();
+
+        SelectedPlaceCard.IsVisible = false;
 
         _places.Clear();
 
@@ -122,6 +129,7 @@ public partial class ServicePage : ContentPage
         LoadingIndicator.IsVisible = false;
     }
 
+    // Изменение города
     private void OnCityChanged(object sender, EventArgs e)
     {
         if (CityPicker.SelectedItem is not string city)
@@ -133,11 +141,7 @@ public partial class ServicePage : ContentPage
         _ = LoadPlacesAsync();
     }
 
-    private void ShowFuelTab()
-    {
-        ShowSelectedTab(FuelTab);
-    }
-
+    // Изменение оформления вкладок
     private void ShowSelectedTab(Button selected)
     {
         Button[] tabs =
@@ -162,6 +166,7 @@ public partial class ServicePage : ContentPage
         }
     }
 
+    // Загрузка организаций
     private async Task LoadPlacesAsync()
     {
         if (CityPicker.SelectedItem is not string city)
@@ -191,6 +196,9 @@ public partial class ServicePage : ContentPage
 
             _places.Clear();
             YandexMap.Pins.Clear();
+            _pinPlaces.Clear();
+
+            SelectedPlaceCard.IsVisible = false;
 
             var result = await _serviceApi.GetPlacesAsync(
                 city,
@@ -204,17 +212,20 @@ public partial class ServicePage : ContentPage
             {
                 _places.Add(place);
 
-                YandexMap.Pins.Add(new MapPin
+                var pin = new MapPin
                 {
                     Location = new GeoPoint(
                         place.Latitude,
                         place.Longitude
                     ),
-
                     Label = place.Name,
-
                     Color = GetPinColor()
-                });
+                };
+
+                YandexMap.Pins.Add(pin);
+
+                // Связываем метку с организацией
+                _pinPlaces[pin] = place;
             }
 
             StatusLabel.Text = result.Count == 0
@@ -253,6 +264,7 @@ public partial class ServicePage : ContentPage
         }
     }
 
+    // Цвет меток
     private Color GetPinColor()
     {
         return _selectedType switch
@@ -264,6 +276,7 @@ public partial class ServicePage : ContentPage
         };
     }
 
+    // Перемещение карты к городу
     private void MoveMapToCity(string city)
     {
         if (!CityCoordinates.TryGetValue(city, out var coordinates))
@@ -275,6 +288,60 @@ public partial class ServicePage : ContentPage
         );
     }
 
+    // Нажатие на метку организации
+    private void OnPinClicked(object? sender, PinClickedEventArgs e)
+    {
+        if (!_pinPlaces.TryGetValue(e.Pin, out var place))
+        {
+            // Запасной поиск по названию и координатам
+            place = _places.FirstOrDefault(p =>
+                p.IsMapAvailable &&
+                string.Equals(
+                    p.Name,
+                    e.Pin.Label,
+                    StringComparison.Ordinal
+                ) &&
+                Math.Abs(p.Latitude - e.Pin.Location.Latitude) < 0.00001 &&
+                Math.Abs(p.Longitude - e.Pin.Location.Longitude) < 0.00001
+            );
+        }
+
+        if (place is null)
+            return;
+
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            ShowPlaceCard(place);
+
+            YandexMap.MoveTo(
+                new GeoPoint(place.Latitude, place.Longitude),
+                zoom: 16
+            );
+        });
+    }
+
+    // Отображение карточки организации
+    private void ShowPlaceCard(ServicePlace place)
+    {
+        SelectedPlaceName.Text = place.Name;
+        SelectedPlaceType.Text = place.DisplayType;
+        SelectedPlaceAddress.Text = place.Address;
+
+        SelectedPlacePhone.Text = place.Phone;
+
+        SelectedPlacePhone.IsVisible =
+            !string.IsNullOrWhiteSpace(place.Phone);
+
+        SelectedPlaceCard.IsVisible = true;
+    }
+
+    // Закрытие карточки
+    private void OnClosePlaceCardClicked(object sender, EventArgs e)
+    {
+        SelectedPlaceCard.IsVisible = false;
+    }
+
+    // Кнопка «Показать на карте»
     private async void OnOpenMapClicked(object sender, EventArgs e)
     {
         if (sender is not Button button)
@@ -289,10 +356,26 @@ public partial class ServicePage : ContentPage
         MapContainer.IsVisible = true;
         MapTitle.IsVisible = true;
 
-        YandexMap.MoveTo(
-            new GeoPoint(place.Latitude, place.Longitude),
-            zoom: 16
-        );
+        ShowPlaceCard(place);
+
+        // Прокрутка страницы к карте
+        await MainThread.InvokeOnMainThreadAsync(async () =>
+        {
+            await Task.Delay(150);
+
+            await ServiceScroll.ScrollToAsync(
+                MapContainer,
+                ScrollToPosition.Start,
+                true
+            );
+
+            await Task.Delay(150);
+
+            YandexMap.MoveTo(
+                new GeoPoint(place.Latitude, place.Longitude),
+                zoom: 16
+            );
+        });
     }
 
     protected override void OnDisappearing()
@@ -302,6 +385,7 @@ public partial class ServicePage : ContentPage
         base.OnDisappearing();
     }
 
+    // Нижняя навигация
     private void Home_Tapped(object sender, TappedEventArgs e)
     {
         if (Application.Current?.Windows.Count > 0)
@@ -322,7 +406,7 @@ public partial class ServicePage : ContentPage
 
     private void Service_Tapped(object sender, TappedEventArgs e)
     {
-
+        // Уже открыта страница сервиса.
     }
 
     private void News_Tapped(object sender, TappedEventArgs e)

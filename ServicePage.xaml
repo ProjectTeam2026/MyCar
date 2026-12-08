@@ -9,12 +9,12 @@
 
     <Grid RowDefinitions="*,Auto">
 
-        <ScrollView Grid.Row="0">
+        <ScrollView x:Name="ServiceScroll" Grid.Row="0">
             <VerticalStackLayout Padding="20" Spacing="5">
 
                 <Label
                     Text="Сервис"
-                    FontFamily="Vetrino" 
+                    FontFamily="Vetrino"
                     FontSize="36"
                     TextColor="#F9F7F0" />
 
@@ -25,11 +25,24 @@
                     TextColor="#F9F7F0"/>
 
                 <VerticalStackLayout Margin="0,15,0,20" Spacing="6">
-                    <Label Text="Выберите город" Margin="5,5,0,0" TextColor="#F9F7F0" FontFamily="NexaTextLight" FontSize="14" />
-                    <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
+
+                    <Label
+                        Text="Выберите город"
+                        Margin="5,5,0,0"
+                        TextColor="#F9F7F0"
+                        FontFamily="NexaTextLight"
+                        FontSize="14" />
+
+                    <Border
+                        Stroke="#4A4947"
+                        StrokeThickness="1"
+                        BackgroundColor="#D8D2C2"
+                        Padding="12,0">
+
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="12" />
                         </Border.StrokeShape>
+
                         <Picker
                             x:Name="CityPicker"
                             Title="Выбрать город"
@@ -48,7 +61,6 @@
                         </Picker>
                     </Border>
                 </VerticalStackLayout>
-                
 
                 <Grid
                     ColumnDefinitions="*,*"
@@ -113,12 +125,76 @@
                     Padding="0"
                     HeightRequest="300">
 
-                    <ym:YandexMapView
-                        x:Name="YandexMap"
-                        Center="55.751244, 37.618423"
-                        Zoom="11"
-                        IsClusteringEnabled="True" />
+                    <Grid>
 
+                        <ym:YandexMapView
+                            x:Name="YandexMap"
+                            Center="55.751244, 37.618423"
+                            Zoom="11"
+                            IsClusteringEnabled="True"
+                            PinClicked="OnPinClicked" />
+
+                        <!-- Карточка выбранной организации -->
+                        <Border
+                            x:Name="SelectedPlaceCard"
+                            IsVisible="False"
+                            VerticalOptions="End"
+                            HorizontalOptions="Fill"
+                            Margin="10,10,10,60"
+                            Padding="14"
+                            BackgroundColor="#F9F7F0"
+                            Stroke="#D8D2C2"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            ZIndex="10">
+
+                            <VerticalStackLayout Spacing="6">
+
+                                <Grid ColumnDefinitions="*,Auto">
+
+                                    <Label
+                                        x:Name="SelectedPlaceName"
+                                        Grid.Column="0"
+                                        FontSize="16"
+                                        FontAttributes="Bold"
+                                        TextColor="#4A4947"
+                                        VerticalOptions="Center" />
+
+                                    <Button
+                                        Grid.Column="1"
+                                        Text="✕"
+                                        FontSize="16"
+                                        WidthRequest="36"
+                                        HeightRequest="36"
+                                        Padding="0"
+                                        BackgroundColor="#D8D2C2"
+                                        TextColor="#4A4947"
+                                        CornerRadius="10"
+                                        Clicked="OnClosePlaceCardClicked" />
+
+                                </Grid>
+
+                                <Label
+                                    x:Name="SelectedPlaceType"
+                                    FontSize="13"
+                                    TextColor="#B17457" />
+
+                                <Label
+                                    x:Name="SelectedPlaceAddress"
+                                    FontSize="13"
+                                    TextColor="#4A4947" />
+
+                                <Label
+                                    x:Name="SelectedPlacePhone"
+                                    FontSize="14"
+                                    FontAttributes="Bold"
+                                    TextColor="#B17457"
+                                    IsVisible="False" />
+
+                            </VerticalStackLayout>
+                        </Border>
+
+                    </Grid>
                 </Border>
 
                 <ActivityIndicator
@@ -178,7 +254,7 @@
                                     <Label
                                         Text="{Binding Coordinates}"
                                         FontSize="12"
-                                        TextColor="#77736C"
+                                        TextColor="#4A4947"
                                         IsVisible="{Binding IsMapAvailable}" />
 
                                     <Label
@@ -208,6 +284,7 @@
             </VerticalStackLayout>
         </ScrollView>
 
+        <!-- Нижняя панель навигации -->
         <Border
             Grid.Row="1"
             Margin="5,30,5,20"
