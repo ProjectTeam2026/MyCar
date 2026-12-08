@@ -56,6 +56,36 @@ public partial class CarPage : ContentPage
         }
     }
 
+    private async void OnDeleteCarClicked(object sender, EventArgs e)
+    {
+        bool confirm = await DisplayAlert("Удаление", "Вы уверены, что хотите удалить этот автомобиль?", "Да", "Нет");
+        if (!confirm) return;
+
+        try
+        {
+            using var client = new HttpClient();
+            var response = await client.DeleteAsync($"https://mycarapi-lyubovchernyshova.msk1.amvera.tech/api/Cars/{_carId}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                await DisplayAlert("Успех", "Автомобиль удалён.", "ОК");
+                if (Application.Current?.Windows.Count > 0)
+                {
+                    Application.Current.Windows[0].Page = new GaragePage();
+                }
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                await DisplayAlert("Ошибка", $"Не удалось удалить: {error}", "ОК");
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Ошибка", $"Ошибка подключения: {ex.Message}", "ОК");
+        }
+    }
+
     private void BackButton_Clicked(object sender, EventArgs e)
     {
         if (Application.Current?.Windows.Count > 0)
