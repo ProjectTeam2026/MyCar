@@ -44,17 +44,34 @@ public partial class ServicePage : ContentPage
         ["Екатеринбург"] = (56.8389, 60.6057)
     };
 
-    public ServicePage()
+    public ServicePage(string initialType = "fuel")
     {
         InitializeComponent();
 
         PlacesList.ItemsSource = _places;
 
-        ShowFuelTab();
+        _selectedType = initialType;
+
+        Button selectedTab = _selectedType switch
+        {
+            "workshop" => ServiceTab,
+            "wash" => WashTab,
+            "tow" => TowTab,
+            _ => FuelTab
+        };
+
+        ShowSelectedTab(selectedTab);
 
         Loaded += async (_, _) =>
         {
-            await LoadPlacesAsync();
+            if (_selectedType == "tow")
+            {
+                OnTowTabClicked(this, EventArgs.Empty);
+            }
+            else
+            {
+                await LoadPlacesAsync();
+            }
         };
     }
 
@@ -305,6 +322,7 @@ public partial class ServicePage : ContentPage
 
     private void Service_Tapped(object sender, TappedEventArgs e)
     {
+
     }
 
     private void News_Tapped(object sender, TappedEventArgs e)
