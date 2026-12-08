@@ -101,6 +101,14 @@ public partial class CarPage : ContentPage
             Application.Current.Windows[0].Page = new DocumentsPage(_carId);
         }
     }
+
+    private void OnFuelClicked(object sender, EventArgs e)
+    {
+        if (Application.Current?.Windows.Count > 0)
+        {
+            Application.Current.Windows[0].Page = new FuelPage(_carId);
+        }
+    }
 }
 
 public class CarDetails

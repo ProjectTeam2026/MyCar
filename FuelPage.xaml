@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MyCar.FuelPage"
+             Title="FuelPage"
+             BackgroundColor="#4A4947">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Button Grid.Row="0" Text="‹" 
+                FontSize="40" 
+                FontFamily="Vetrino" 
+                TextColor="#F9F7F0" 
+                BackgroundColor="Transparent" 
+                HorizontalOptions="Start" 
+                Padding="10" 
+                Clicked="BackButton_Clicked" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="15">
+
+                <Label Text="Данные о заправках" 
+                       FontSize="24" 
+                       FontFamily="Vetrino" 
+                       TextColor="#F9F7F0" />
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Дата" TextColor="#D8D2C2" FontSize="14" />
+                    <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <DatePicker x:Name="RecordDatePicker" 
+                    Format="dd.MM.yyyy"
+                    TextColor="#4A4947"
+                    BackgroundColor="Transparent" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Показания одометра (км)" TextColor="#D8D2C2" FontSize="14" />
+                    <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Entry x:Name="EntryOdometer" 
+                               Placeholder="Например, 15000"
+                               Keyboard="Numeric"
+                               TextColor="#4A4947" 
+                               PlaceholderColor="#797775"
+                               BackgroundColor="Transparent" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Литры" TextColor="#D8D2C2" FontSize="14" />
+                    <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Entry x:Name="EntryLiters" 
+                               Placeholder="Например, 40"
+                               Keyboard="Numeric"
+                               TextColor="#4A4947" 
+                               PlaceholderColor="#797775"
+                               BackgroundColor="Transparent" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <Button Text="Добавить запись" 
+                        BackgroundColor="#D8D2C2" 
+                        TextColor="#4A4947" 
+                        CornerRadius="25" 
+                        HeightRequest="50" 
+                        Margin="0,20,0,0"
+                        Clicked="OnAddRecordClicked" />
+
+                <Border BackgroundColor="#3C3A39" Stroke="#4A4947" StrokeThickness="1" StrokeShape="RoundRectangle 15" Padding="15" Margin="0,10,0,10">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Расчёт расхода за период" FontSize="18" FontFamily="NexaTextLight" FontAttributes="Bold" TextColor="#F9F7F0" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="5">
+                                <Label Text="С" FontSize="12" TextColor="#D8D2C2" />
+                                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="12" />
+                                    </Border.StrokeShape>
+                                    <DatePicker x:Name="StartDatePicker" Format="dd.MM.yyyy" TextColor="#4A4947" BackgroundColor="Transparent" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="5">
+                                <Label Text="По" FontSize="12" TextColor="#D8D2C2" />
+                                <Border Stroke="#4A4947" StrokeThickness="1" BackgroundColor="#D8D2C2" Padding="12,0">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="12" />
+                                    </Border.StrokeShape>
+                                    <DatePicker x:Name="EndDatePicker" Format="dd.MM.yyyy" TextColor="#4A4947" BackgroundColor="Transparent" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Button Text="Рассчитать" 
+                                BackgroundColor="#B17457" 
+                                TextColor="#F9F7F0" 
+                                CornerRadius="20" 
+                                HeightRequest="44" 
+                                Clicked="OnCalculateClicked" />
+
+                        <Label x:Name="ResultLabel" 
+                               FontSize="18" 
+                               FontAttributes="Bold" 
+                               TextColor="#F9F7F0" 
+                               HorizontalOptions="Center" 
+                               IsVisible="False" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <CollectionView x:Name="RecordsList" Margin="0,10,0,0">
+                    <CollectionView.EmptyView>
+                        <Label Text="Записей пока нет" 
+                               TextColor="#D8D2C2" 
+                               HorizontalOptions="Center" 
+                               Margin="20"/>
+                    </CollectionView.EmptyView>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,10" Padding="15"
+                                    Stroke="#4A4947" StrokeThickness="1"
+                                    BackgroundColor="#3C3A39"
+                                    StrokeShape="RoundRectangle 15">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                                        <Label Text="{Binding DateDisplay}" FontSize="14" TextColor="#D8D2C2" />
+                                        <Label Text="{Binding OdometerDisplay}" FontSize="16" FontAttributes="Bold" TextColor="#F9F7F0" />
+                                        <Label Text="{Binding LitersDisplay}" FontSize="14" TextColor="#B17457" />
+                                    </VerticalStackLayout>
+
+                                    <Button Grid.Column="1" 
+                                            Text="Удалить" 
+                                            BackgroundColor="#B17457" 
+                                            TextColor="#F9F7F0" 
+                                            CornerRadius="10" 
+                                            HeightRequest="36"
+                                            Clicked="OnDeleteRecordClicked"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

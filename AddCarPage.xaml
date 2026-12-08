@@ -43,34 +43,11 @@
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
-                    <Picker x:Name="PickerBrand"
-                            Title="Выберите марку"
-                            FontFamily="NexaTextLight"
-                            TextColor="#4A4947"
-                            TitleColor="#797775"
-                            BackgroundColor="Transparent">
-                        <Picker.ItemsSource>
-                            <x:Array Type="{x:Type x:String}">
-                                <x:String>Audi</x:String>
-                                <x:String>BMW</x:String>
-                                <x:String>Chery</x:String>
-                                <x:String>Ford</x:String>
-                                <x:String>Geely</x:String>
-                                <x:String>Haval</x:String>
-                                <x:String>Hyundai</x:String>
-                                <x:String>Kia</x:String>
-                                <x:String>Lada</x:String>
-                                <x:String>Mazda</x:String>
-                                <x:String>Mercedes-Benz</x:String>
-                                <x:String>Mitsubishi</x:String>
-                                <x:String>Nissan</x:String>
-                                <x:String>Renault</x:String>
-                                <x:String>Skoda</x:String>
-                                <x:String>Toyota</x:String>
-                                <x:String>Volkswagen</x:String>
-                            </x:Array>
-                        </Picker.ItemsSource>
-                    </Picker>
+                    <Entry x:Name="EntryBrand"
+                           Placeholder="Kia, Volkswagen, Renault..."
+                           FontFamily="NexaTextLight"
+                           PlaceholderColor="#797775"
+                           BackgroundColor="Transparent" />
                 </Border>
             </VerticalStackLayout>
 
@@ -104,9 +81,9 @@
                         <Picker.ItemsSource>
                             <x:Array Type="{x:Type x:String}">
                                 <x:String>Бензин</x:String>
+                                <x:String>Бензин/Пропан</x:String>
+                                <x:String>Бензин/Метан</x:String>
                                 <x:String>Дизель</x:String>
-                                <x:String>Электро</x:String>
-                                <x:String>Гибрид</x:String>
                             </x:Array>
                         </Picker.ItemsSource>
                     </Picker>

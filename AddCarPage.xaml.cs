@@ -40,9 +40,9 @@ public partial class AddCarPage : ContentPage
             return;
         }
 
-        if (PickerBrand.SelectedItem == null)
+        if (string.IsNullOrWhiteSpace(EntryBrand.Text))
         {
-            await DisplayAlert("Ошибка", "Выберите марку", "ОК");
+            await DisplayAlert("Ошибка", "Введите марку", "ОК");
             return;
         }
 
@@ -70,7 +70,7 @@ public partial class AddCarPage : ContentPage
 
             form.Add(new StringContent(userId.ToString()), "UserId");
             form.Add(new StringContent(EntryPlate.Text?.Trim() ?? ""), "Number");
-            form.Add(new StringContent(PickerBrand.SelectedItem?.ToString() ?? ""), "Brand");
+            form.Add(new StringContent(EntryBrand.Text?.Trim() ?? ""), "Brand");
             form.Add(new StringContent(EntryModel.Text?.Trim() ?? ""), "Model");
             form.Add(new StringContent(PickerFuel.SelectedItem?.ToString() ?? "Не указан"), "FuelType");
             form.Add(new StringContent(EntryYear.Text?.Trim() ?? ""), "Year");

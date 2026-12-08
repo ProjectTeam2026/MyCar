@@ -85,6 +85,9 @@
 	  <MauiXaml Update="DocumentViewerPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="FuelPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="GaragePage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
