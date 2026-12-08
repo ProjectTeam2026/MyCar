@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MyCar.DocumentsPage"
+             Title="DocumentsPage"
+             BackgroundColor="#4A4947">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Button Grid.Row="0" Text="‹" 
+                FontSize="40" 
+                FontFamily="Vetrino" 
+                TextColor="#F9F7F0" 
+                BackgroundColor="Transparent" 
+                HorizontalOptions="Start" 
+                Padding="10" 
+                Clicked="BackButton_Clicked" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="15">
+                <Label Text="Документы автомобиля" 
+                       FontSize="24" 
+                       FontFamily="Vetrino" 
+                       TextColor="#F9F7F0" 
+                       Margin="0,0,0,10"/>
+
+                <CollectionView x:Name="DocumentsList">
+                    <CollectionView.EmptyView>
+                        <Label Text="Документов пока нет" 
+                               TextColor="#D8D2C2" 
+                               HorizontalOptions="Center" 
+                               Margin="20"/>
+                    </CollectionView.EmptyView>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,16"
+                                    Padding="20"
+                                    Stroke="#4A4947"
+                                    StrokeThickness="1"
+                                    BackgroundColor="#3C3A39"
+                                    StrokeShape="RoundRectangle 20">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="15" RowDefinitions="Auto,Auto">
+
+                                    <Label Grid.Row="0" Grid.Column="0"
+                                           Text="{Binding FileName}"
+                                           FontFamily="NexaTextLight"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           TextColor="#F9F7F0"
+                                           VerticalOptions="End" />
+
+                                    <Label Grid.Row="1" Grid.Column="0"
+                                           Text="{Binding UploadedAtDisplay}"
+                                           FontFamily="NexaTextLight"
+                                           FontSize="14"
+                                           TextColor="#D8D2C2"
+                                           Margin="0,5,0,0" />
+
+                                    <HorizontalStackLayout Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                                        <Button Text="Открыть"
+                                                FontFamily="NexaTextLight"
+                                                FontSize="14"
+                                                FontAttributes="Bold"
+                                                BackgroundColor="#D8D2C2"
+                                                TextColor="#4A4947"
+                                                CornerRadius="15"
+                                                HeightRequest="36"
+                                                Padding="15,0"
+                                                Clicked="OnOpenDocumentClicked"
+                                                CommandParameter="{Binding .}" />
+
+                                        <Button Text="Удалить"
+                                                FontFamily="NexaTextLight"
+                                                FontSize="14"
+                                                FontAttributes="Bold"
+                                                BackgroundColor="#B17457"
+                                                TextColor="#F9F7F0"
+                                                CornerRadius="15"
+                                                HeightRequest="36"
+                                                Padding="15,0"
+                                                Clicked="OnDeleteDocumentClicked"
+                                                CommandParameter="{Binding .}" />
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="2" Padding="20" Spacing="10">
+            <Button Text="Загрузить документ"
+                    Margin="0,0,0,20"
+                    BackgroundColor="#B17457" 
+                    TextColor="#F9F7F0" 
+                    CornerRadius="25" 
+                    HeightRequest="50" 
+                    Clicked="OnUploadClicked" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

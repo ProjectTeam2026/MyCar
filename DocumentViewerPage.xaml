@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MyCar.DocumentViewerPage"
+             Title="DocumentViewerPage">
+    <Grid Background="#4A4947" RowDefinitions="Auto,*">
+        <Button Grid.Row="0" Text="‹" 
+                FontSize="40" 
+                FontFamily="Vetrino" 
+                TextColor="#F9F7F0" 
+                BackgroundColor="Transparent" 
+                HorizontalOptions="Start" 
+                Padding="10" 
+                Clicked="BackButton_Clicked" />
+
+        <WebView x:Name="DocWebView" 
+                 Grid.Row="1"
+                 Background="#4A4947"
+                 HorizontalOptions="Fill" 
+                 VerticalOptions="Fill"
+                 Navigating="OnNavigating" />
+    </Grid>
+</ContentPage>

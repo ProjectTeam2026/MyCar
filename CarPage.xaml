@@ -56,6 +56,7 @@
                     CornerRadius="25" 
                     HeightRequest="50" />
             <Button Text="Документы" 
+                    Clicked="OnDocuments_Clicked"
                     BackgroundColor="#D8D2C2" 
                     TextColor="#4A4947" 
                     CornerRadius="25" 
