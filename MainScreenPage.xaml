@@ -26,7 +26,7 @@
 
                     <Image Grid.Column="0" Grid.Row="0" Grid.RowSpan="2" Source="car.png"/>
                     <Label Grid.Column="1" Grid.Row="0" Text="Мой гараж" TextColor="#4A4947" FontSize="22" FontFamily="NexaTextLight" FontAttributes="Bold" Margin="15,20,0,0"/>
-                    <Label Grid.Column="1" Grid.Row="1" Text="У вас 1 автомобиль" TextColor="#4A4947" FontSize="16" FontFamily="NexaTextLight" FontAttributes="Bold" Margin="15,5,0,0"/>
+                    <Label Grid.Column="1" Grid.Row="1" x:Name="CarsCountLabel" Text="У вас 0 автомобилей" TextColor="#4A4947" FontSize="16" FontFamily="NexaTextLight" FontAttributes="Bold" Margin="15,5,0,0"/>
                     <Label Grid.Column="2" Grid.Row="0" Grid.RowSpan="2" Text=">" TextColor="#4A4947" FontSize="28" FontFamily="NexaTextLight" FontAttributes="Bold" Margin="25,0,0,0" VerticalOptions="Center"/>
                 </Grid>
             </Border>

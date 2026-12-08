@@ -92,6 +92,17 @@ public partial class GaragePage : ContentPage
     {
         if (Application.Current?.Windows.Count > 0) Application.Current.Windows[0].Page = new ProfilePage();
     }
+
+    private void OnCar_Tapped(object sender, TappedEventArgs e)
+    {
+        if (sender is Border border && border.BindingContext is Car selectedCar)
+        {
+            if (Application.Current?.Windows.Count > 0)
+            {
+                Application.Current.Windows[0].Page = new CarPage(selectedCar.Id);
+            }
+        }
+    }
 }
 
 public class Car

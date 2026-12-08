@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MyCar.CarPage"
+             Title="CarPage"
+             BackgroundColor="#4A4947">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Button Grid.Row="0" Text="‹" 
+                FontSize="40" 
+                FontFamily="Vetrino" 
+                TextColor="#F9F7F0" 
+                BackgroundColor="Transparent" 
+                HorizontalOptions="Start" 
+                Padding="10" 
+                Clicked="BackButton_Clicked" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="15">
+
+                <Border WidthRequest="350" HeightRequest="250"
+                        StrokeThickness="0"
+                        BackgroundColor="#3C3A39"
+                        StrokeShape="RoundRectangle 20"
+                        HorizontalOptions="Center">
+                    <Image x:Name="CarPhoto" Aspect="AspectFill" />
+                </Border>
+
+                <Label x:Name="NumberLabel" 
+                       FontFamily="NexaTextLight"
+                       FontSize="30" 
+                       FontAttributes="Bold" 
+                       TextColor="#F9F7F0" 
+                       HorizontalOptions="Center" />
+
+                <Label x:Name="MarkLabel"
+                       Margin="0,0,0,10"
+                       FontSize="20" 
+                       FontFamily="NexaTextLight"
+                       TextColor="#D8D2C2" 
+                       HorizontalOptions="Center" />
+
+                <VerticalStackLayout Spacing="10">
+                    <Label x:Name="YearLabel" FontSize="16" FontFamily="NexaTextLight" TextColor="#F9F7F0" />
+                    <Label x:Name="FuelLabel" FontSize="16" FontFamily="NexaTextLight" TextColor="#F9F7F0" />
+                    <Label x:Name="ColorLabel" FontSize="16" FontFamily="NexaTextLight" TextColor="#F9F7F0" />
+                    <Label x:Name="VinLabel" FontSize="16" FontFamily="NexaTextLight" TextColor="#F9F7F0" />
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="2" Margin="0,0,0,20" Padding="20" Spacing="10">
+            <Button Text="Расход топлива" 
+                    BackgroundColor="#B17457" 
+                    TextColor="#F9F7F0" 
+                    CornerRadius="25" 
+                    HeightRequest="50" />
+            <Button Text="Документы" 
+                    BackgroundColor="#D8D2C2" 
+                    TextColor="#4A4947" 
+                    CornerRadius="25" 
+                    HeightRequest="50" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

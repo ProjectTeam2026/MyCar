@@ -49,6 +49,9 @@
                             StrokeThickness="1"
                             BackgroundColor="#3C3A39"
                             StrokeShape="RoundRectangle 20">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCar_Tapped" />
+                        </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="0" RowDefinitions="Auto,Auto">
 
                             <Border Grid.RowSpan="2" Grid.Column="0"

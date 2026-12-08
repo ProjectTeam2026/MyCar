@@ -76,6 +76,9 @@
 	  <MauiXaml Update="AddCarPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="CarPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="GaragePage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
