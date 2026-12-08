@@ -5,9 +5,35 @@
              Title="ProfilePage"
              BackgroundColor="#4A4947">
     <Grid RowDefinitions="*,Auto">
-        <VerticalStackLayout Grid.Row="0" Padding="20" Spacing="5">
-            <Label Text="Профиль" FontFamily="Vetrino" FontSize="36" TextColor="#F9F7F0" />
-            <Label Text="Здесь будет информация о вас" FontFamily="NexaTextLight" FontSize="16" TextColor="#F9F7F0"/>
+        <VerticalStackLayout Padding="30,50,30,30" Spacing="20">
+
+            <Label Text="Ваш профиль" Margin="0,0,0,15" FontSize="30" FontFamily="Vetrino" TextColor="#F9F7F0" />
+
+            <VerticalStackLayout Spacing="5">
+                <Label Text="Имя" FontSize="16" TextColor="#D8D2C2" FontFamily="NexaTextLight"/>
+                <Label x:Name="UserNameLabel" FontSize="18" FontFamily="NexaTextLight" FontAttributes="Bold" TextColor="#F9F7F0" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="5">
+                <Label Text="Email" FontSize="16" TextColor="#D8D2C2" FontFamily="NexaTextLight" />
+                <Label x:Name="UserEmailLabel" FontSize="18" FontFamily="NexaTextLight" TextColor="#F9F7F0" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="5">
+                <Label Text="Телефон" FontSize="16" TextColor="#D8D2C2" FontFamily="NexaTextLight" />
+                <Label x:Name="UserPhoneLabel" FontSize="18" FontFamily="NexaTextLight" TextColor="#F9F7F0" />
+            </VerticalStackLayout>
+
+            <Button Text="Выйти из аккаунта" 
+                        BackgroundColor="#B17457" 
+                        TextColor="#F9F7F0" 
+                        FontFamily="NexaTextLight"
+                        FontAttributes="Bold"
+                        CornerRadius="25" 
+                        HeightRequest="50" 
+                        Margin="0,50,0,0"
+                        Clicked="OnLogoutClicked" />
+
         </VerticalStackLayout>
 
         <Border Grid.Row="1" Margin="5,30,5,20" BackgroundColor="#B17457" StrokeThickness="0" StrokeShape="RoundRectangle 45" Padding="10">
