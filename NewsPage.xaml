@@ -126,26 +126,26 @@
 
             <!-- Список новостей -->
             <CollectionView x:Name="NewsList"
-                            Grid.Row="2"
-                            Margin="15,0,15,5"
-                            SelectionMode="None">
+                Grid.Row="2"
+                Margin="15,0,15,5"
+                SelectionMode="None">
 
                 <CollectionView.EmptyView>
                     <VerticalStackLayout Padding="25"
-                                         Spacing="10"
-                                         VerticalOptions="Center">
+                             Spacing="10"
+                             VerticalOptions="Center">
 
                         <Label Text="Пока нет новостей"
-                               FontFamily="NexaTextLight"
-                               FontSize="18"
-                               TextColor="#F9F7F0"
-                               HorizontalTextAlignment="Center" />
+                   FontFamily="NexaTextLight"
+                   FontSize="18"
+                   TextColor="#F9F7F0"
+                   HorizontalTextAlignment="Center" />
 
                         <Label Text="Попробуй обновить ленту позже."
-                               FontFamily="NexaTextLight"
-                               FontSize="14"
-                               TextColor="#D8D2C2"
-                               HorizontalTextAlignment="Center" />
+                   FontFamily="NexaTextLight"
+                   FontSize="14"
+                   TextColor="#D8D2C2"
+                   HorizontalTextAlignment="Center" />
 
                     </VerticalStackLayout>
                 </CollectionView.EmptyView>
@@ -154,66 +154,45 @@
                     <DataTemplate>
 
                         <Border Margin="0,0,0,12"
-                                StrokeThickness="0"
-                                BackgroundColor="#D8D2C2"
-                                StrokeShape="RoundRectangle 16"
-                                Padding="12">
+                    StrokeThickness="0"
+                    BackgroundColor="#D8D2C2"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="16">
 
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer
-                                    Tapped="OnArticleTapped"
-                                    CommandParameter="{Binding .}" />
+                        Tapped="OnArticleTapped"
+                        CommandParameter="{Binding .}" />
                             </Border.GestureRecognizers>
 
-                            <Grid ColumnDefinitions="95,*"
-                                  ColumnSpacing="12">
+                            <VerticalStackLayout Spacing="7">
 
-                                <Border Grid.Column="0"
-                                        WidthRequest="95"
-                                        HeightRequest="85"
-                                        StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 10"
-                                        VerticalOptions="Start">
+                                <Label Text="{Binding Title}"
+                           FontFamily="NexaTextLight"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#4A4947"
+                           LineBreakMode="WordWrap" />
 
-                                    <Image Source="news2.png"
-                                             Aspect="AspectFit"
-                                      WidthRequest="65"
-                                         HeightRequest="65" />
+                                <Label Text="{Binding DateText}"
+                           FontFamily="NexaTextLight"
+                           FontSize="12"
+                           FontAttributes="Bold"
+                           TextColor="#B17457" />
 
-                                </Border>
+                                <Label Text="{Binding Source}"
+                           FontFamily="NexaTextLight"
+                           FontSize="11"
+                           TextColor="#4A4947"
+                           LineBreakMode="TailTruncation" />
 
-                                <VerticalStackLayout Grid.Column="1"
-                                                     Spacing="5">
+                                <Label Text="Читать полностью  ›"
+                           FontFamily="NexaTextLight"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="#B17457" />
 
-                                    <Label Text="{Binding Title}"
-                                           FontFamily="NexaTextLight"
-                                           FontSize="15"
-                                           FontAttributes="Bold"
-                                           TextColor="#4A4947"
-                                           LineBreakMode="WordWrap"
-                                           MaxLines="4" />
-
-                                    <Label Text="{Binding DateText}"
-                                           FontFamily="NexaTextLight"
-                                           FontSize="11"
-                                           FontAttributes="Bold"
-                                           TextColor="#B17457" />
-
-                                    <Label Text="{Binding Source}"
-                                           FontFamily="NexaTextLight"
-                                           FontSize="11"
-                                           TextColor="#4A4947"
-                                           LineBreakMode="TailTruncation" />
-
-                                    <Label Text="Читать полностью  ›"
-                                           FontFamily="NexaTextLight"
-                                           FontSize="12"
-                                           FontAttributes="Bold"
-                                           TextColor="#B17457" />
-
-                                </VerticalStackLayout>
-
-                            </Grid>
+                            </VerticalStackLayout>
 
                         </Border>
 
