@@ -123,7 +123,7 @@ public partial class DocumentsPage : ContentPage
 
             if (Application.Current?.Windows.Count > 0)
             {
-                Application.Current.Windows[0].Page = new DocumentViewerPage(url, _carId);
+                Application.Current.Windows[0].Page = new ImageViewerPage(url, _carId);
             }
         }
     }

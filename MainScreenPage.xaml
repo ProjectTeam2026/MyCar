@@ -113,7 +113,7 @@
                             <RowDefinition Height="4*"></RowDefinition>
                             <RowDefinition Height="2*"></RowDefinition>
                         </Grid.RowDefinitions>
-                        <Image Source="car2.png" Grid.Row="0" Margin="0,2,0,3"/>
+                        <Image Source="car2.png" Grid.Row="0" Margin="0,2,0,2"/>
                         <Label Grid.Row="1" Text="Гараж" TextColor="#F9F7F0" FontSize="16" FontFamily="NexaTextLight" FontAttributes="Bold" HorizontalOptions="Center"/>
                     </Grid>
                 </Border>
