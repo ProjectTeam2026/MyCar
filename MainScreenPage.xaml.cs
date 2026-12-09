@@ -60,7 +60,7 @@ public partial class MainScreenPage : ContentPage
         }
     }
 
-    private void ServiceHistory_Tapped(object sender, TappedEventArgs e)
+    private void FuelCalculation_Tapped(object sender, TappedEventArgs e)
     {
 
     }
@@ -73,17 +73,16 @@ public partial class MainScreenPage : ContentPage
         }
     }
 
-    private async void Settings_Tapped(object sender, TappedEventArgs e)
+    private async void Exit_Tapped(object sender, TappedEventArgs e)
     {
-        bool answer = await DisplayAlertAsync(
-            "Выход",
-            "Вы действительно хотите выйти из приложения?",
-            "Выйти",
-            "Отмена");
+        bool confirm = await DisplayAlert("Выход", "Вы уверены, что хотите выйти?", "Да", "Нет");
+        if (!confirm) return;
 
-        if (answer)
+        Preferences.Default.Remove("UserId");
+
+        if (Application.Current?.Windows.Count > 0)
         {
-            Application.Current?.Quit();
+            Application.Current.Windows[0].Page = new MainPage();
         }
     }
 
