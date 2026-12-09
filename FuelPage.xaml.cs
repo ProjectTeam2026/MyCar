@@ -7,12 +7,14 @@ namespace MyCar;
 public partial class FuelPage : ContentPage
 {
     private int _carId;
+    private bool _openedFromMain;
     public ObservableCollection<FuelRecord> Records { get; set; } = new();
 
-    public FuelPage(int carId)
+    public FuelPage(int carId, bool openedFromMain = false)
     {
         InitializeComponent();
         _carId = carId;
+        _openedFromMain = openedFromMain;
         RecordsList.ItemsSource = Records;
         RecordDatePicker.Date = DateTime.Today;
         LoadRecords();
@@ -144,7 +146,14 @@ public partial class FuelPage : ContentPage
     {
         if (Application.Current?.Windows.Count > 0)
         {
-            Application.Current.Windows[0].Page = new CarPage(_carId);
+            if (_openedFromMain)
+            {
+                Application.Current.Windows[0].Page = new MainScreenPage();
+            }
+            else
+            {
+                Application.Current.Windows[0].Page = new CarPage(_carId);
+            }
         }
     }
 }

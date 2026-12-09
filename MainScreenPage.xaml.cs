@@ -60,9 +60,59 @@ public partial class MainScreenPage : ContentPage
         }
     }
 
-    private void FuelCalculation_Tapped(object sender, TappedEventArgs e)
+    private async void FuelCalculation_Tapped(object sender, TappedEventArgs e)
     {
+        int userId = Preferences.Default.Get("UserId", 0);
+        if (userId == 0)
+        {
+            await DisplayAlert("Ошибка", "Пользователь не авторизован.", "ОК");
+            return;
+        }
 
+        try
+        {
+            using var client = new HttpClient();
+            var response = await client.GetAsync($"https://mycarapi-lyubovchernyshova.msk1.amvera.tech/api/Cars/{userId}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                await DisplayAlert("Ошибка", "Не удалось загрузить список машин.", "ОК");
+                return;
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            var cars = Newtonsoft.Json.JsonConvert.DeserializeObject<List<Car>>(json);
+
+            if (cars == null || cars.Count == 0)
+            {
+                await DisplayAlert("Нет машин", "Сначала добавьте автомобиль в гараж.", "ОК");
+                return;
+            }
+
+            if (cars.Count == 1)
+            {
+                if (Application.Current?.Windows.Count > 0)
+                {
+                    Application.Current.Windows[0].Page = new FuelPage(cars[0].Id, openedFromMain: true);
+                }
+                return;
+            }
+
+            var carOptions = cars.Select(c => $"{c.Number} ({c.Brand} {c.Model})").ToArray();
+            string selected = await DisplayActionSheet("Выберите автомобиль", "Отмена", null, carOptions);
+
+            if (selected == "Отмена" || string.IsNullOrEmpty(selected)) return;
+
+            var selectedCar = cars[carOptions.ToList().IndexOf(selected)];
+            if (Application.Current?.Windows.Count > 0)
+            {
+                Application.Current.Windows[0].Page = new FuelPage(selectedCar.Id, openedFromMain: true);
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Ошибка", $"Ошибка подключения: {ex.Message}", "ОК");
+        }
     }
 
     private void UsefulArticles_Tapped(object sender, TappedEventArgs e)
