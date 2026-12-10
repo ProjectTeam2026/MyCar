@@ -96,7 +96,7 @@ public partial class NewsPage : ContentPage
         }
         catch (OperationCanceledException)
         {
-            // Предыдущий запрос отменён.
+          
         }
         catch (Exception ex)
         {
@@ -123,8 +123,6 @@ public partial class NewsPage : ContentPage
             currentCts.Dispose();
         }
     }
-
-    // Открытие полной статьи
     private async void OnArticleTapped(
         object sender,
         TappedEventArgs e)
@@ -183,7 +181,7 @@ public partial class NewsPage : ContentPage
 
     private void News_Tapped(object sender, TappedEventArgs e)
     {
-        // Уже открыта страница новостей.
+       
     }
 
     private void Profile_Tapped(object sender, TappedEventArgs e)
@@ -194,7 +192,7 @@ public partial class NewsPage : ContentPage
         }
     }
 
-    // Страница просмотра полной статьи
+    // Страница просмотра 
     public class ArticlePage : ContentPage
     {
         public ArticlePage(NewsArticle article)

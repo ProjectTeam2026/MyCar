@@ -129,7 +129,7 @@ public partial class ServicePage : ContentPage
         LoadingIndicator.IsVisible = false;
     }
 
-    // Изменение города
+
     private void OnCityChanged(object sender, EventArgs e)
     {
         if (CityPicker.SelectedItem is not string city)
@@ -141,7 +141,7 @@ public partial class ServicePage : ContentPage
         _ = LoadPlacesAsync();
     }
 
-    // Изменение оформления вкладок
+  
     private void ShowSelectedTab(Button selected)
     {
         Button[] tabs =
@@ -166,7 +166,7 @@ public partial class ServicePage : ContentPage
         }
     }
 
-    // Загрузка организаций
+    
     private async Task LoadPlacesAsync()
     {
         if (CityPicker.SelectedItem is not string city)
@@ -224,7 +224,7 @@ public partial class ServicePage : ContentPage
 
                 YandexMap.Pins.Add(pin);
 
-                // Связываем метку с организацией
+                
                 _pinPlaces[pin] = place;
             }
 
@@ -234,7 +234,7 @@ public partial class ServicePage : ContentPage
         }
         catch (OperationCanceledException)
         {
-            // Предыдущий запрос отменён.
+            
         }
         catch (Exception ex)
         {
@@ -264,7 +264,7 @@ public partial class ServicePage : ContentPage
         }
     }
 
-    // Цвет меток
+   
     private Color GetPinColor()
     {
         return _selectedType switch
@@ -276,7 +276,6 @@ public partial class ServicePage : ContentPage
         };
     }
 
-    // Перемещение карты к городу
     private void MoveMapToCity(string city)
     {
         if (!CityCoordinates.TryGetValue(city, out var coordinates))
@@ -288,12 +287,12 @@ public partial class ServicePage : ContentPage
         );
     }
 
-    // Нажатие на метку организации
+    
     private void OnPinClicked(object? sender, PinClickedEventArgs e)
     {
         if (!_pinPlaces.TryGetValue(e.Pin, out var place))
         {
-            // Запасной поиск по названию и координатам
+            
             place = _places.FirstOrDefault(p =>
                 p.IsMapAvailable &&
                 string.Equals(
@@ -335,13 +334,13 @@ public partial class ServicePage : ContentPage
         SelectedPlaceCard.IsVisible = true;
     }
 
-    // Закрытие карточки
+    
     private void OnClosePlaceCardClicked(object sender, EventArgs e)
     {
         SelectedPlaceCard.IsVisible = false;
     }
 
-    // Кнопка «Показать на карте»
+    
     private async void OnOpenMapClicked(object sender, EventArgs e)
     {
         if (sender is not Button button)
@@ -358,7 +357,7 @@ public partial class ServicePage : ContentPage
 
         ShowPlaceCard(place);
 
-        // Прокрутка страницы к карте
+        
         await MainThread.InvokeOnMainThreadAsync(async () =>
         {
             await Task.Delay(150);
@@ -385,7 +384,7 @@ public partial class ServicePage : ContentPage
         base.OnDisappearing();
     }
 
-    // Нижняя навигация
+    
     private void Home_Tapped(object sender, TappedEventArgs e)
     {
         if (Application.Current?.Windows.Count > 0)
@@ -406,7 +405,7 @@ public partial class ServicePage : ContentPage
 
     private void Service_Tapped(object sender, TappedEventArgs e)
     {
-        // Уже открыта страница сервиса.
+        
     }
 
     private void News_Tapped(object sender, TappedEventArgs e)
