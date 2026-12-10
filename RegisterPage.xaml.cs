@@ -47,22 +47,15 @@ public partial class RegisterPage : ContentPage
 
         string phone = Regex.Replace(phoneInput, @"\D", "");
 
-        if (phone.Length != 11)
+        bool validStart = phoneInput.Trim().StartsWith("8") ||
+                          phoneInput.Trim().StartsWith("7") ||
+                          phoneInput.Trim().StartsWith("+7");
+
+        if (phone.Length != 11 || !validStart)
         {
-            ShowError("Номер телефона должен содержать ровно 11 цифр.");
+            ShowError("Введите корректный номер телефона");
             return;
         }
-
-        if (!phone.StartsWith("7") && !phone.StartsWith("8"))
-        {
-            ShowError("Номер телефона должен начинаться с 7 или 8.");
-            return;
-        }
-
-        if (phone.StartsWith("8"))
-            phone = "7" + phone.Substring(1);
-
-        phone = "+" + phone;
 
         // Проверка email
         if (string.IsNullOrWhiteSpace(email))
