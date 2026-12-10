@@ -48,22 +48,17 @@ public partial class LoginPage : ContentPage
         }
         else
         {
-            // Проверка номера
             phone = Regex.Replace(login, @"\D", "");
 
-            
-            if (phone.Length == 11 && phone.StartsWith("8"))
-            {
-                phone = "7" + phone.Substring(1);
-            }
+            bool validStart = login.Trim().StartsWith("8") ||
+                              login.Trim().StartsWith("7") ||
+                              login.Trim().StartsWith("+7");
 
-            if (phone.Length != 11 || !phone.StartsWith("7"))
+            if (phone.Length != 11 || !validStart)
             {
                 ShowLoginError("Введите корректный номер телефона.");
                 return;
             }
-
-            phone = "+" + phone;
         }
 
         if (string.IsNullOrWhiteSpace(password))
