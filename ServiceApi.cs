@@ -138,8 +138,7 @@ public class ServiceApi
             double lat = GetNumber(properties, "lat");
             double lon = GetNumber(properties, "lon");
 
-            // Если координаты отсутствуют в properties,
-            // пробуем получить их из GeoJSON geometry.
+            
             if ((lat == 0 && lon == 0) &&
                 feature.TryGetProperty("geometry", out var geometry) &&
                 geometry.TryGetProperty("coordinates", out var coordinates) &&
