@@ -64,8 +64,6 @@ public partial class RegisterPage : ContentPage
 
         phone = "+" + phone;
 
-        phone = "+" + phone;
-
         // Проверка email
         if (string.IsNullOrWhiteSpace(email))
         {

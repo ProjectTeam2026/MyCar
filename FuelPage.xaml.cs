@@ -139,7 +139,32 @@ public partial class FuelPage : ContentPage
 
     private async void OnDeleteRecordClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Инфо", "Удаление записей пока не реализовано", "ОК");
+        if (sender is Button button && button.CommandParameter is FuelRecord record)
+        {
+            bool confirm = await DisplayAlert("Удаление", "Удалить эту запись о заправке?", "Да", "Нет");
+            if (!confirm) return;
+
+            try
+            {
+                using var client = new HttpClient();
+                var response = await client.DeleteAsync($"https://mycarapi-lyubovchernyshova.msk1.amvera.tech/api/Fuel/{record.Id}");
+
+                if (response.IsSuccessStatusCode)
+                {
+                    await DisplayAlert("Успех", "Запись удалена.", "ОК");
+                    LoadRecords(); 
+                }
+                else
+                {
+                    var error = await response.Content.ReadAsStringAsync();
+                    await DisplayAlert("Ошибка", $"Не удалось удалить: {error}", "ОК");
+                }
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Ошибка", $"Ошибка подключения: {ex.Message}", "ОК");
+            }
+        }
     }
 
     private void BackButton_Clicked(object sender, EventArgs e)
