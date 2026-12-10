@@ -54,8 +54,14 @@ public partial class DocumentsPage : ContentPage
             placeholder: "ПТС",
             maxLength: 50);
 
+        if (docName == null)
+        {
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(docName))
         {
+            await DisplayAlert("Ошибка", "Название документа не может быть пустым. Попробуйте снова.", "ОК");
             return;
         }
 
