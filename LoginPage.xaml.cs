@@ -48,23 +48,22 @@ public partial class LoginPage : ContentPage
         }
         else
         {
-            phone = Regex.Replace(login, @"\D", "");
+            string input = login.Trim();
+            phone = Regex.Replace(input, @"\D", "");
 
-            bool validStart = login.Trim().StartsWith("8") ||
-                              login.Trim().StartsWith("7") ||
-                              login.Trim().StartsWith("+7");
+            bool validStart = input.StartsWith("8") ||
+                              input.StartsWith("7") ||
+                              input.StartsWith("+7");
 
-            if (phone.Length != 11 || !validStart)
+            bool validLength = input.StartsWith("+7")
+                ? input.Length == 12 && phone.Length == 11
+                : input.Length == 11 && phone.Length == 11;
+
+            if (!validStart || !validLength)
             {
                 ShowLoginError("¬ведите корректный номер телефона.");
                 return;
             }
-        }
-
-        if (string.IsNullOrWhiteSpace(password))
-        {
-            ShowLoginError("¬ведите пароль.");
-            return;
         }
 
         if (password.Length < 6)

@@ -45,15 +45,20 @@ public partial class RegisterPage : ContentPage
             return;
         }
 
-        string phone = Regex.Replace(phoneInput, @"\D", "");
+        string input = phoneInput.Trim();
+        string phone = Regex.Replace(input, @"\D", "");
 
-        bool validStart = phoneInput.Trim().StartsWith("8") ||
-                          phoneInput.Trim().StartsWith("7") ||
-                          phoneInput.Trim().StartsWith("+7");
+        bool validStart = input.StartsWith("8") ||
+                          input.StartsWith("7") ||
+                          input.StartsWith("+7");
 
-        if (phone.Length != 11 || !validStart)
+        bool validLength = input.StartsWith("+7")
+            ? input.Length == 12 && phone.Length == 11
+            : input.Length == 11 && phone.Length == 11;
+
+        if (!validStart || !validLength)
         {
-            ShowError("¬ведите корректный номер телефона");
+            ShowError("¬ведите корректный номер телефона.");
             return;
         }
 
