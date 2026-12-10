@@ -64,6 +64,20 @@ public partial class AddCarPage : ContentPage
             return;
         }
 
+        string year = EntryYear.Text?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(year))
+        {
+            await DisplayAlert("Ошибка", "Введите год выпуска", "ОК");
+            return;
+        }
+
+        string color = EntryColor.Text?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(color))
+        {
+            await DisplayAlert("Ошибка", "Введите цвет", "ОК");
+            return;
+        }
+
         int userId = Preferences.Default.Get("UserId", 0);
         if (userId == 0)
         {
