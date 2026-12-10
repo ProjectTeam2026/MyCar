@@ -1,10 +1,16 @@
+
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace MyCar;
 
 public partial class LoginPage : ContentPage
 {
+    private const string LoginUrl =
+        "https://mycarapi-lyubovchernyshova.msk1.amvera.tech/api/Auth/login";
+
     public LoginPage()
     {
         InitializeComponent();
@@ -14,78 +20,142 @@ public partial class LoginPage : ContentPage
     {
         ErrorLabel.IsVisible = false;
 
-        string login = LoginEntry.Text?.Trim();
-        string password = PasswordEntry.Text;
+        string login = LoginEntry.Text?.Trim() ?? "";
+        string password = PasswordEntry.Text ?? "";
 
         if (string.IsNullOrWhiteSpace(login))
         {
-            ShowError("Введите телефон или email");
+            ShowLoginError("Введите телефон или email.");
             return;
+        }
+
+        string email = "";
+        string phone = "";
+
+        // Проверка email
+        if (login.Contains("@"))
+        {
+            email = login.ToLowerInvariant();
+
+            string emailPattern =
+                @"^[A-Z0-9._%+\-]+@[A-Z0-9\-]+(?:\.[A-Z0-9\-]+)*\.(ru|com)$";
+
+            if (!Regex.IsMatch(email, emailPattern, RegexOptions.IgnoreCase))
+            {
+                ShowLoginError("Введите корректный email");
+                return;
+            }
+        }
+        else
+        {
+            // Проверка номера
+            phone = Regex.Replace(login, @"\D", "");
+
+            if (phone.Length == 11)
+            {
+                phone = "7" + phone;
+            }
+            else if (phone.Length == 11 && phone.StartsWith("8"))
+            {
+                phone = "7" + phone.Substring(1);
+            }
+
+            if (phone.Length != 11 || !phone.StartsWith("7"))
+            {
+                ShowLoginError("Введите корректный номер телефона.");
+                return;
+            }
+
+            phone = "+" + phone;
         }
 
         if (string.IsNullOrWhiteSpace(password))
         {
-            ShowError("Введите пароль");
+            ShowLoginError("Введите пароль.");
             return;
         }
 
         if (password.Length < 6)
         {
-            ShowError("Пароль должен содержать минимум 6 символов");
+            ShowLoginError("Пароль должен содержать минимум 6 символов.");
             return;
         }
 
+        var loginButton = (Button)sender;
+
         try
         {
-            var loginButton = (Button)sender;
             loginButton.IsEnabled = false;
             loginButton.Text = "ВХОД...";
 
             var request = new
             {
-                Email = login,
+                Email = string.IsNullOrEmpty(email) ? null : email,
+                Phone = string.IsNullOrEmpty(phone) ? null : phone,
                 Password = password
             };
 
-            using var client = new HttpClient();
-            var json = JsonConvert.SerializeObject(request);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            using var client = new HttpClient
+            {
+                Timeout = TimeSpan.FromSeconds(30)
+            };
 
-            var response = await client.PostAsync(
-                "https://mycarapi-lyubovchernyshova.msk1.amvera.tech/api/Auth/login",
-                content);
+            string json = JsonConvert.SerializeObject(request);
+
+            using var content = new StringContent(
+                json,
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PostAsync(LoginUrl, content);
 
             if (response.IsSuccessStatusCode)
             {
-                var responseJson = await response.Content.ReadAsStringAsync();
-                var result = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(responseJson);
+                string responseJson =
+                    await response.Content.ReadAsStringAsync();
 
-                Preferences.Default.Set("UserId", (int)result.userId);
+                var result = JObject.Parse(responseJson);
+
+                if (result["userId"] == null ||
+                    !int.TryParse(result["userId"]!.ToString(), out int userId))
+                {
+                    ShowLoginError("Не удалось получить данные аккаунта.");
+                    return;
+                }
+
+                Preferences.Default.Set("UserId", userId);
 
                 if (Application.Current?.Windows.Count > 0)
                 {
                     Application.Current.Windows[0].Page = new MainScreenPage();
                 }
             }
-            else
+            else if ((int)response.StatusCode == 401)
             {
-                var error = await response.Content.ReadAsStringAsync();
-                ShowError($"Ошибка: {error}");
+                ShowLoginError("Неверный телефон, email или пароль.");
             }
+            else if ((int)response.StatusCode == 404)
+            {
+                ShowLoginError("Аккаунт не найден. Проверьте введённые данные.");
+            }
+            else if ((int)response.StatusCode == 400)
+            {
+                ShowLoginError("Проверьте правильность введённых данных.");
+            }
+           
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            ShowError($"Ошибка подключения: {ex.Message}");
+            ShowLoginError("Неверный телефон, email или пароль. Попробуйте ещё раз.");
         }
         finally
         {
-            var loginButton = (Button)sender;
             loginButton.IsEnabled = true;
             loginButton.Text = "ВОЙТИ";
         }
     }
 
-    private async void RegisterButton_Clicked(object sender, EventArgs e)
+    private void RegisterButton_Clicked(object sender, EventArgs e)
     {
         if (Application.Current?.Windows.Count > 0)
         {
@@ -93,9 +163,10 @@ public partial class LoginPage : ContentPage
         }
     }
 
-    private void ShowError(string message)
+    private void ShowLoginError(string message)
     {
         ErrorLabel.Text = message;
         ErrorLabel.IsVisible = true;
     }
 }
+

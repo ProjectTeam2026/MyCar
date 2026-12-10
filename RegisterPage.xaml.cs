@@ -1,10 +1,15 @@
+
 using Newtonsoft.Json;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace MyCar;
 
 public partial class RegisterPage : ContentPage
 {
+    private const string RegisterUrl =
+        "https://mycarapi-lyubovchernyshova.msk1.amvera.tech/api/Auth/register";
+
     public RegisterPage()
     {
         InitializeComponent();
@@ -14,57 +19,86 @@ public partial class RegisterPage : ContentPage
     {
         ErrorLabel.IsVisible = false;
 
-        string name = NameEntry.Text?.Trim();
-        string phone = PhoneEntry.Text?.Trim();
-        string email = EmailEntry.Text?.Trim();
-        string password = PasswordEntry.Text;
-        string confirmPassword = ConfirmPasswordEntry.Text;
+        string name = NameEntry.Text?.Trim() ?? "";
+        string phoneInput = PhoneEntry.Text?.Trim() ?? "";
+        string email = EmailEntry.Text?.Trim().ToLowerInvariant() ?? "";
+        string password = PasswordEntry.Text ?? "";
+        string confirmPassword = ConfirmPasswordEntry.Text ?? "";
 
+        // Проверка имени
         if (string.IsNullOrWhiteSpace(name))
         {
-            ShowError("Введите ваше имя");
+            ShowError("Введите ваше имя.");
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(phone))
+        if (!Regex.IsMatch(name, @"^[\p{L}\p{M}]+(?:[ '\-][\p{L}\p{M}]+)*$"))
         {
-            ShowError("Введите номер телефона");
+            ShowError("Имя может содержать только буквы");
             return;
         }
 
+        // Проверка телефона
+        if (string.IsNullOrWhiteSpace(phoneInput))
+        {
+            ShowError("Введите номер телефона.");
+            return;
+        }
+
+        string phone = Regex.Replace(phoneInput, @"\D", "");
+
+        if (phone.Length == 10)
+            phone = "7" + phone;
+        else if (phone.Length == 11 && phone.StartsWith("8"))
+            phone = "7" + phone.Substring(1);
+
+        if (phone.Length != 11 || !phone.StartsWith("7"))
+        {
+            ShowError("Введите корректный номер телефона.");
+            return;
+        }
+
+        phone = "+" + phone;
+
+        // Проверка email
         if (string.IsNullOrWhiteSpace(email))
         {
-            ShowError("Введите email");
+            ShowError("Введите email.");
             return;
         }
 
-        if (!email.Contains("@"))
+        string emailPattern =
+            @"^[A-Z0-9._%+\-]+@[A-Z0-9\-]+(?:\.[A-Z0-9\-]+)*\.(ru|com)$";
+
+        if (!Regex.IsMatch(email, emailPattern, RegexOptions.IgnoreCase))
         {
             ShowError("Введите корректный email");
             return;
         }
 
+        // Проверка пароля
         if (string.IsNullOrWhiteSpace(password))
         {
-            ShowError("Введите пароль");
+            ShowError("Введите пароль.");
             return;
         }
 
         if (password.Length < 6)
         {
-            ShowError("Пароль должен содержать минимум 6 символов");
+            ShowError("Пароль должен содержать минимум 6 символов.");
             return;
         }
 
         if (password != confirmPassword)
         {
-            ShowError("Пароли не совпадают");
+            ShowError("Пароли не совпадают.");
             return;
         }
 
+        var registerButton = (Button)sender;
+
         try
         {
-            var registerButton = (Button)sender;
             registerButton.IsEnabled = false;
             registerButton.Text = "ОТПРАВКА...";
 
@@ -76,46 +110,74 @@ public partial class RegisterPage : ContentPage
                 Phone = phone
             };
 
-            using var client = new HttpClient();
-            var json = JsonConvert.SerializeObject(request);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            using var client = new HttpClient
+            {
+                Timeout = TimeSpan.FromSeconds(30)
+            };
 
-            var response = await client.PostAsync(
-                "https://mycarapi-lyubovchernyshova.msk1.amvera.tech/api/Auth/register",
-                content);
+            string json = JsonConvert.SerializeObject(request);
+
+            using var content = new StringContent(
+                json,
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PostAsync(RegisterUrl, content);
 
             if (response.IsSuccessStatusCode)
             {
-                await DisplayAlert("Готово!", "Регистрация успешно завершена", "Продолжить");
+                await DisplayAlert(
+                    "Готово!",
+                    "Регистрация успешно завершена.",
+                    "Продолжить");
+
                 if (Application.Current?.Windows.Count > 0)
-                {
                     Application.Current.Windows[0].Page = new LoginPage();
-                }
             }
             else
             {
-                var error = await response.Content.ReadAsStringAsync();
-                ShowError($"Ошибка сервера: {error}");
+                string error = await response.Content.ReadAsStringAsync();
+                string serverError = error.ToLowerInvariant();
+
+                if (serverError.Contains("phone") ||
+                    serverError.Contains("телефон"))
+                {
+                    ShowError("Этот номер телефона уже зарегистрирован.");
+                }
+                else if (serverError.Contains("email") ||
+                         serverError.Contains("почт"))
+                {
+                    ShowError("Этот email уже используется.");
+                }
+                else if ((int)response.StatusCode == 409)
+                {
+                    ShowError("Аккаунт с такими данными уже существует.");
+                }
+                else if ((int)response.StatusCode == 400)
+                {
+                    ShowError("Проверьте правильность введённых данных.");
+                }
+                else
+                {
+                    ShowError("Не удалось зарегистрироваться. Попробуйте позже.");
+                }
             }
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            ShowError($"Ошибка подключения: {ex.Message}");
+            ShowError("Не удалось подключиться к серверу. Проверьте интернет.");
         }
         finally
         {
-            var registerButton = (Button)sender;
             registerButton.IsEnabled = true;
             registerButton.Text = "ЗАРЕГИСТРИРОВАТЬСЯ";
         }
     }
 
-    private async void LoginButton_Clicked(object sender, EventArgs e)
+    private void LoginButton_Clicked(object sender, EventArgs e)
     {
         if (Application.Current?.Windows.Count > 0)
-        {
             Application.Current.Windows[0].Page = new LoginPage();
-        }
     }
 
     private void ShowError(string message)

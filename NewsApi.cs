@@ -1,5 +1,4 @@
-﻿
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -212,8 +211,6 @@ public class NewsApi
 
         return RemoveDuplicates(result);
     }
-
-    // Получение строки из JSON
     private static string GetString(
         JsonElement element,
         string property)
@@ -227,95 +224,6 @@ public class NewsApi
 
         return "";
     }
-
-    // Фоновое получение фотографии со страницы статьи
-    public async Task<string> GetArticleImageAsync(
-        string articleUrl,
-        CancellationToken cancellationToken = default)
-    {
-        if (!Uri.TryCreate(
-            articleUrl,
-            UriKind.Absolute,
-            out Uri? uri))
-        {
-            return "";
-        }
-
-        await ImageLock.WaitAsync(cancellationToken);
-
-        try
-        {
-            using var request = new HttpRequestMessage(
-                HttpMethod.Get,
-                uri);
-
-            request.Headers.UserAgent.ParseAdd(
-                "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36");
-
-            using var response = await Http.SendAsync(
-                request,
-                HttpCompletionOption.ResponseHeadersRead,
-                cancellationToken);
-
-            if (!response.IsSuccessStatusCode)
-                return "";
-
-            string html = await response.Content.ReadAsStringAsync(
-                cancellationToken);
-
-            string[] patterns =
-            {
-                "<meta[^>]+property=[\"']og:image[\"'][^>]+content=[\"']([^\"']+)",
-                "<meta[^>]+content=[\"']([^\"']+)[\"'][^>]+property=[\"']og:image[\"']",
-                "<meta[^>]+name=[\"']twitter:image[\"'][^>]+content=[\"']([^\"']+)",
-                "<meta[^>]+content=[\"']([^\"']+)[\"'][^>]+name=[\"']twitter:image[\"']"
-            };
-
-            foreach (string pattern in patterns)
-            {
-                Match match = Regex.Match(
-                    html,
-                    pattern,
-                    RegexOptions.IgnoreCase);
-
-                if (!match.Success)
-                    continue;
-
-                string imageUrl =
-                    System.Net.WebUtility.HtmlDecode(
-                        match.Groups[1].Value);
-
-                if (Uri.TryCreate(
-                    uri,
-                    imageUrl,
-                    out Uri? absoluteImage) &&
-                    (absoluteImage.Scheme == Uri.UriSchemeHttps ||
-                     absoluteImage.Scheme == Uri.UriSchemeHttp))
-                {
-                    return absoluteImage.AbsoluteUri;
-                }
-            }
-
-            return "";
-        }
-        catch (OperationCanceledException)
-            when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine(
-                $"Ошибка получения изображения: {articleUrl}. {ex.Message}");
-
-            return "";
-        }
-        finally
-        {
-            ImageLock.Release();
-        }
-    }
-
     // Резервная загрузка RSS
     private static async Task<List<NewsArticle>> LoadFromRssAsync(
         CancellationToken cancellationToken)
@@ -430,7 +338,6 @@ public class NewsApi
         });
     }
 
-    // Удаление дубликатов
     private static List<NewsArticle> RemoveDuplicates(
         List<NewsArticle> articles)
     {
