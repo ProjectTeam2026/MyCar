@@ -25,7 +25,6 @@ public partial class RegisterPage : ContentPage
         string password = PasswordEntry.Text ?? "";
         string confirmPassword = ConfirmPasswordEntry.Text ?? "";
 
-        // Проверка имени
         if (string.IsNullOrWhiteSpace(name))
         {
             ShowError("Введите ваше имя.");
@@ -38,31 +37,27 @@ public partial class RegisterPage : ContentPage
             return;
         }
 
-        // Проверка телефона
         if (string.IsNullOrWhiteSpace(phoneInput))
         {
-            ShowError("Введите номер телефона.");
+            ShowError("Введите номер телефона."); 
             return;
         }
 
-        string input = phoneInput.Trim();
-        string phone = Regex.Replace(input, @"\D", "");
-
-        bool validStart = input.StartsWith("8") ||
-                          input.StartsWith("7") ||
-                          input.StartsWith("+7");
-
-        bool validLength = input.StartsWith("+7")
-            ? input.Length == 12 && phone.Length == 11
-            : input.Length == 11 && phone.Length == 11;
-
-        if (!validStart || !validLength)
+        if (phoneInput.Length != 12 || !phoneInput.StartsWith("+7"))
         {
-            ShowError("Введите корректный номер телефона.");
+            ShowError("Введите номер в формате +7XXXXXXXXXX (12 символов)"); 
             return;
         }
 
-        // Проверка email
+        string digitsAfterPlus7 = phoneInput.Substring(2);
+        if (!Regex.IsMatch(digitsAfterPlus7, @"^\d{10}$"))
+        {
+            ShowError("Номер должен содержать только цифры после +7"); 
+            return;
+        }
+
+        string phone = phoneInput; 
+
         if (string.IsNullOrWhiteSpace(email))
         {
             ShowError("Введите email.");
@@ -78,7 +73,6 @@ public partial class RegisterPage : ContentPage
             return;
         }
 
-        // Проверка пароля
         if (string.IsNullOrWhiteSpace(password))
         {
             ShowError("Введите пароль.");
@@ -128,10 +122,7 @@ public partial class RegisterPage : ContentPage
 
             if (response.IsSuccessStatusCode)
             {
-                await DisplayAlert(
-                    "Готово!",
-                    "Регистрация успешно завершена.",
-                    "Продолжить");
+                await DisplayAlert("Готово!", "Регистрация успешно завершена.", "Продолжить");
 
                 if (Application.Current?.Windows.Count > 0)
                     Application.Current.Windows[0].Page = new LoginPage();
@@ -140,22 +131,18 @@ public partial class RegisterPage : ContentPage
             {
                 string error = await response.Content.ReadAsStringAsync();
                 string serverError = error.ToLowerInvariant();
+                int statusCode = (int)response.StatusCode;
 
-                if (serverError.Contains("phone") ||
-                    serverError.Contains("телефон"))
+                if (statusCode == 409)
                 {
-                    ShowError("Этот номер телефона уже зарегистрирован.");
+                    if (serverError.Contains("phone") || serverError.Contains("телефон"))
+                        ShowError("Этот номер телефона уже зарегистрирован.");
+                    else if (serverError.Contains("email") || serverError.Contains("почт"))
+                        ShowError("Этот email уже используется.");
+                    else
+                        ShowError("Аккаунт с такими данными уже существует.");
                 }
-                else if (serverError.Contains("email") ||
-                         serverError.Contains("почт"))
-                {
-                    ShowError("Этот email уже используется.");
-                }
-                else if ((int)response.StatusCode == 409)
-                {
-                    ShowError("Аккаунт с такими данными уже существует.");
-                }
-                else if ((int)response.StatusCode == 400)
+                else if (statusCode == 400)
                 {
                     ShowError("Проверьте правильность введённых данных.");
                 }

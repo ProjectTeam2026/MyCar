@@ -48,22 +48,25 @@ public partial class LoginPage : ContentPage
         }
         else
         {
+            // Обработка телефона (строго +7XXXXXXXXXX)
             string input = login.Trim();
-            phone = Regex.Replace(input, @"\D", "");
 
-            bool validStart = input.StartsWith("8") ||
-                              input.StartsWith("7") ||
-                              input.StartsWith("+7");
-
-            bool validLength = input.StartsWith("+7")
-                ? input.Length == 12 && phone.Length == 11
-                : input.Length == 11 && phone.Length == 11;
-
-            if (!validStart || !validLength)
+            // Проверяем длину и начало
+            if (input.Length != 12 || !input.StartsWith("+7"))
             {
-                ShowLoginError("Введите корректный номер телефона.");
+                ShowLoginError("Введите номер в формате +7XXXXXXXXXX (12 символов)");
                 return;
             }
+
+            // Проверяем, что после +7 идут только цифры
+            string digitsAfterPlus7 = input.Substring(2);
+            if (!Regex.IsMatch(digitsAfterPlus7, @"^\d{10}$"))
+            {
+                ShowLoginError("Номер должен содержать только цифры после +7");
+                return;
+            }
+
+            phone = input; // уже в правильном формате
         }
 
         if (password.Length < 6)
@@ -81,8 +84,7 @@ public partial class LoginPage : ContentPage
 
             var request = new
             {
-                Email = string.IsNullOrEmpty(email) ? null : email,
-                Phone = string.IsNullOrEmpty(phone) ? null : phone,
+                Email = string.IsNullOrEmpty(email) ? phone : email,
                 Password = password
             };
 
