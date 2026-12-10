@@ -51,11 +51,8 @@ public partial class LoginPage : ContentPage
             // Проверка номера
             phone = Regex.Replace(login, @"\D", "");
 
-            if (phone.Length == 11)
-            {
-                phone = "7" + phone;
-            }
-            else if (phone.Length == 11 && phone.StartsWith("8"))
+            
+            if (phone.Length == 11 && phone.StartsWith("8"))
             {
                 phone = "7" + phone.Substring(1);
             }
