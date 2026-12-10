@@ -52,6 +52,18 @@ public partial class AddCarPage : ContentPage
             return;
         }
 
+        string vin = EntryVin.Text?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(vin))
+        {
+            await DisplayAlert("Ошибка", "Введите VIN", "ОК");
+            return;
+        }
+        if (vin.Length != 17)
+        {
+            await DisplayAlert("Ошибка", "VIN должен содержать ровно 17 символов", "ОК");
+            return;
+        }
+
         int userId = Preferences.Default.Get("UserId", 0);
         if (userId == 0)
         {
